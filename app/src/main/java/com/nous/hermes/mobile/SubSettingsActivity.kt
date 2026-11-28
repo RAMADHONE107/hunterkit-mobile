@@ -1301,7 +1301,7 @@ class SubSettingsActivity : AppCompatActivity() {
                 } else {
                     MaterialAlertDialogBuilder(this)
                         .setTitle("Gagal mengunduh")
-                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "未知错误"}")
+                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "Error tidak diketahui"}")
                         .setPositiveButton("OK", null)
                         .show()
                 }

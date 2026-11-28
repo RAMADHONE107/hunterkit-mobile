@@ -290,7 +290,7 @@ class SoulEditorActivity : AppCompatActivity() {
                     loadedContent = content
                     Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, "Gagal menyimpan: ${errMsg ?: "未知错误"}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menyimpan: ${errMsg ?: "Error tidak diketahui"}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

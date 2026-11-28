@@ -188,7 +188,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Backup failed", e)
-            onProgress("Kesalahan: ${e.message ?: "备份失败"}")
+            onProgress("Kesalahan: ${e.message ?: "Gagal cadangan"}")
             return false
         } finally {
             tmpArchive.delete()
@@ -316,7 +316,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Data backup failed", e)
-            onProgress("Kesalahan: ${e.message ?: "备份失败"}")
+            onProgress("Kesalahan: ${e.message ?: "Gagal cadangan"}")
             return false
         } finally {
             tmpArchive.delete()
@@ -421,7 +421,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Restore failed", e)
-            onProgress("Kesalahan: ${e.message ?: "还原失败"}")
+            onProgress("Kesalahan: ${e.message ?: "Gagal memulihkan"}")
             return false
         } finally {
             tmpArchive.delete()

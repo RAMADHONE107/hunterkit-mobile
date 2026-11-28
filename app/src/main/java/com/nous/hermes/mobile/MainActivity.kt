@@ -1014,7 +1014,7 @@ class MainActivity : AppCompatActivity() {
         refreshDashboardState()
         updateChatButtonLabel()
         refreshNavTabs()
-        appendLog("✓ Semua instalasi selesai! Anda dapat beralih ke "Dasbor" untuk mulai menggunakannya")
+        appendLog("✓ Semua instalasi selesai! Anda dapat beralih ke Dasbor untuk mulai menggunakannya")
     }
 
     // ── Chat UI ─────────────────────────────────────────────────────────────
@@ -1251,7 +1251,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     MaterialAlertDialogBuilder(this)
                         .setTitle("Gagal mengunduh")
-                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "未知错误"}\n\n Anda dapat mencoba mengganti sumber pembaruan, lalu mencoba lagi.")
+                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "Error tidak diketahui"}\n\n Anda dapat mencoba mengganti sumber pembaruan, lalu mencoba lagi.")
                         .setPositiveButton("OK", null)
                         .show()
                 }
@@ -1524,26 +1524,25 @@ class MainActivity : AppCompatActivity() {
     private fun showShellInstructions() {
         val paths = BootstrapManager.getPaths(this)
         val msg = """
-            |Hermes Agent 运行在 app 自带的 proot + Ubuntu rootfs 环境里，
-            |无需安装 Termux。
+            |HunterKit jalan di dalam APK ini — proot + Ubuntu 24.04, tanpa Termux.
             |
-            |最简单的用法：点上面的「聊天」按钮，直接和 Hermes 对话。
+            |Cara paling gampang: buka Terminal di app ini lalu jalankan:
+            |  cd /root/home/hunterkit
+            |  sh start.sh doctor
+            |  sh start.sh serve
             |
-            |代码位置（host 文件系统）：
-            |${paths.homeDir}/hermes-agent
+            |Dashboard: http://127.0.0.1:8765
+            |Co-pilot:  sh start.sh copilot
+            |Tool on-demand: sh start.sh provision "fuzz parameter HTTP"
             |
-            |rootfs 位置：
-            |${paths.rootfsDir}
-            |
-            |如需命令行，可用 adb shell 进入：
-            |  cd ${paths.nativeLibDir}
-            |  ./libproot.so -r ${paths.rootfsDir} -b /dev -b /proc \
-            |    -b ${paths.tmpDir}:/tmp -w /root/home \
-            |    /usr/bin/env PATH=/usr/local/bin:/usr/bin:/bin bash
-            |
-            |首次使用需配置模型，在 proot 里运行：
+            |Hermes butuh provider/API key. Di Terminal app:
             |  cd /root/home/hermes-agent && . .venv/bin/activate
-            |  hermes setup --portal   # 用 Nous Portal（免费 OAuth）
+            |  hermes setup
+            |
+            |Lokasi data (host):
+            |  ${paths.homeDir}/hunterkit
+            |Lokasi rootfs:
+            |  ${paths.rootfsDir}
         """.trimMargin()
         MaterialAlertDialogBuilder(this)
             .setTitle("How to use Hermes")
