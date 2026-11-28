@@ -106,7 +106,7 @@ class HermesStudioInstaller(private val context: Context) {
      * 不能在 isRunning getter 里做网络请求（checkServerHealth）——
      * 因为 isRunning 会被 refreshDashboardState() 在 UI 线程调用，
      * Android 主线程禁止网络操作（NetworkOnMainThreadException），
-     * 异常被 try/catch 吞掉后返回 false，导致仪表盘永远显示"未启动"。
+     * 异常被 try/catch 吞掉后返回 false，导致仪表盘永远显示"Belum dimulai"。
      */
     @Volatile private var serviceRunning = false
 
@@ -214,11 +214,11 @@ class HermesStudioInstaller(private val context: Context) {
         // Step 1: 确保 Node.js >=23 已装
         if (!serverMgr.isNodeInstalled()) {
             if (!installNodeJs(onProgress)) {
-                onProgress("错误：Node.js 23 安装失败")
+                onProgress("Error: Instalasi Node.js 23 gagal")
                 return false
             }
         } else {
-            onProgress("Node.js >=23 已安装，跳过")
+            onProgress("Node.js >=23 sudah terinstal, lewati")
         }
 
         // Step 2: npm install -g hermes-web-ui
@@ -247,13 +247,13 @@ class HermesStudioInstaller(private val context: Context) {
      */
     fun update(onProgress: (String) -> Unit): Boolean {
         if (!isInstalled()) {
-            onProgress("错误：hermes-web-ui 未安装，请先安装")
+            onProgress("Error: hermes-web-ui belum terinstal, harap instal terlebih dahulu")
             return false
         }
         // 如果服务在跑，先停掉（否则 npm 全局更新可能因文件占用失败）
         val wasRunning = isRunning
         if (wasRunning) {
-            onProgress("webui: 停止运行中的服务以更新…")
+            onProgress("webui: Hentikan layanan yang sedang berjalan untuk melakukan pembaruan…")
             stop()
         }
         onProgress("webui: npm install -g hermes-web-ui@latest…")
@@ -269,10 +269,10 @@ class HermesStudioInstaller(private val context: Context) {
             code == 0 && isInstalled()
         }
         if (!ok) {
-            onProgress("错误：hermes-web-ui 更新失败")
+            onProgress("Error: Pembaruan hermes-web-ui gagal")
             return false
         }
-        onProgress("✓ hermes-web-ui 更新完成")
+        onProgress("✓ Pembaruan hermes-web-ui selesai")
         return true
     }
 
@@ -284,9 +284,9 @@ class HermesStudioInstaller(private val context: Context) {
      * 解压用 proot 里的 tar -xJf。
      */
     private fun installNodeJs(onProgress: (String) -> Unit): Boolean {
-        onProgress("Node.js: 查询最新 v23 版本…")
+        onProgress("Node.js: Mencari versi v23 terbaru…")
         val nodeVersion = fetchLatestNodeVersion() ?: "v23.11.0"
-        onProgress("Node.js: 目标版本 $nodeVersion")
+        onProgress("Node.js: Versi target $nodeVersion")
 
         val tarballName = "node-$nodeVersion-linux-arm64.tar.xz"
         val tarballUrls = listOf(
@@ -297,7 +297,7 @@ class HermesStudioInstaller(private val context: Context) {
         var downloaded = false
         for (url in tarballUrls) {
             val host = url.substringAfter("://").substringBefore("/")
-            onProgress("Node.js: 下载 from $host…")
+            onProgress("Node.js: Mengunduh dari $host…")
             try {
                 val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 conn.connectTimeout = 20000
@@ -316,21 +316,21 @@ class HermesStudioInstaller(private val context: Context) {
                     tarballFile.delete(); continue
                 }
                 downloaded = true
-                onProgress("Node.js: 下载完成 (${tarballFile.length() / 1048576}MB)")
+                onProgress("Node.js: Unduhan selesai (${tarballFile.length() / 1048576}MB)")
                 break
             } catch (e: Exception) {
-                onProgress("Node.js: $host 下载失败: ${e.message}")
+                onProgress("Node.js: $host Gagal diunduh: ${e.message}")
                 tarballFile.delete()
             }
         }
         if (!downloaded) {
-            onProgress("Node.js: 所有镜像下载失败")
+            onProgress("Node.js: Semua unduhan image gagal")
             return false
         }
 
         // 解压到 /usr/local（--strip-components=1 去掉顶层 node-vXX.X.X-linux-arm64/ 目录）
         // /usr/local/bin 在 PATH 最前，覆盖 apt 装的 /usr/bin/node
-        onProgress("Node.js: 解压到 /usr/local…")
+        onProgress("Node.js: Mengekstrak ke /usr/local…")
         val code = processManager.runInProotExitCode(
             "tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 && " +
                 "rm -f /tmp/node.tar.xz && " +
@@ -339,10 +339,10 @@ class HermesStudioInstaller(private val context: Context) {
         ) { onProgress(it) }
         tarballFile.delete()
         if (code != 0) {
-            onProgress("Node.js: 解压失败 (exit=$code)")
+            onProgress("Node.js: Gagal mengekstrak (exit=$code)")
             return false
         }
-        onProgress("✓ Node.js 安装完成")
+        onProgress("✓ Instalasi Node.js selesai")
         return true
     }
 
@@ -388,7 +388,7 @@ class HermesStudioInstaller(private val context: Context) {
             return true
         }
         if (!isInstalled()) {
-            onProgress("错误：hermes-web-ui 未安装")
+            onProgress("Error: hermes-web-ui belum terinstal")
             Log.e(TAG, "Cannot start — hermes-web-ui not installed")
             return false
         }
@@ -400,17 +400,17 @@ class HermesStudioInstaller(private val context: Context) {
             try { Thread.sleep(1000) } catch (_: InterruptedException) {}
         }
 
-        // 预检：确认 hermes-web-ui + node + hermes CLI 都可用，避免"启动即崩溃"
+        // 预检：确认 hermes-web-ui + node + hermes CLI 都可用，避免"Langsung crash saat dinyalakan"
         // 却看不到错误的盲区。hermes-web-ui 内部会 spawn('hermes', ...)，
         // 所以 hermes CLI 必须在 PATH 里（它在 venv bin 里，不在默认 PATH）。
-        onProgress("预检: 验证 hermes-web-ui + hermes CLI 可执行…")
+        onProgress("Pemeriksaan awal: Memverifikasi bahwa hermes-web-ui + hermes CLI dapat dijalankan…")
         val preflight = processManager.runInProotExitCode(
             "command -v hermes-web-ui && node --version && npm --version && " +
                 "PATH=\"$HERMES_VENV_BIN:\$PATH\" command -v hermes",
             15
         ) { onProgress("[preflight] $it") }
         if (preflight != 0) {
-            onProgress("错误：预检失败 — hermes-web-ui / node / hermes CLI 不在 PATH 里 (exit=$preflight)")
+            onProgress("Kesalahan: Pemeriksaan awal gagal — hermes-web-ui / node / hermes CLI tidak ada di PATH (exit=$preflight)")
             recordOutput("preflight failed: exit=$preflight (hermes CLI missing?)")
             return false
         }
@@ -433,7 +433,7 @@ class HermesStudioInstaller(private val context: Context) {
                     try { if (!it.isAlive) it.exitValue() else null } catch (_: Exception) { null }
                 }
                 if (exitCode == 0 && isPortInUse(STUDIO_PORT)) {
-                    onProgress("hermes-web-ui CLI 已退出 (code=0)，但服务在端口 $STUDIO_PORT 监听中 —— 视为成功")
+                    onProgress("CLI hermes-web-ui telah keluar (code=0), tetapi layanan sedang memonitor pada port $STUDIO_PORT —— dianggap berhasil")
                     serverStartTime = System.currentTimeMillis()
                     restartCount = 0
                     serviceRunning = true
@@ -444,9 +444,9 @@ class HermesStudioInstaller(private val context: Context) {
                 // 此时健康检查可能因超时太短而失败，用长超时重试一次。
                 val recentOutputStr = synchronized(recentOutput) { recentOutput.joinToString("\n") }
                 if (recentOutputStr.contains("already running")) {
-                    onProgress("检测到 \"already running\" — 旧服务器可能仍在运行，用长超时重试健康检查…")
+                    onProgress("Terdeteksi \"already running\" — Server lama mungkin masih berjalan, coba lagi pemeriksaan kesehatan dengan batas waktu yang lebih lama…")
                     if (checkServerHealthLongTimeout()) {
-                        onProgress("✓ 旧服务器仍在运行，直接接管")
+                        onProgress("✓ Server lama masih berjalan, langsung ambil alih")
                         serverStartTime = System.currentTimeMillis()
                         restartCount = 0
                         serviceRunning = true
@@ -456,12 +456,12 @@ class HermesStudioInstaller(private val context: Context) {
                 }
                 onProgress("hermes-web-ui did not become healthy within ${HEALTH_STARTUP_TIMEOUT_MS / 1000}s")
                 if (exitCode != null) {
-                    onProgress("hermes-web-ui 进程已退出，exit=$exitCode")
+                    onProgress("Proses hermes-web-ui telah berakhir, exit=$exitCode")
                 }
             }
             ready
         } catch (e: Exception) {
-            onProgress("启动异常: ${e.message}")
+            onProgress("Pengecualian saat memulai: ${e.message}")
             Log.e(TAG, "Failed to start hermes-web-ui", e)
             false
         }

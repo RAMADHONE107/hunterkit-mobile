@@ -15,7 +15,7 @@ import java.security.MessageDigest
  * APK 更新检测器 — 通过 GitHub Releases API 检查应用自身是否有新版本。
  *
  * 更新判定策略（按优先级）：
- * 1. SHA256 比较（首选）：从 Release body 的"校验值 (SHA256)"区块提取哈希值，
+ * 1. SHA256 比较（首选）：从 Release body 的"Nilai verifikasi (SHA256)"区块提取哈希值，
  *    与本地已安装 APK 的 SHA256 比较。不同 → 有更新；相同 → 无更新。
  *    用于解决测试版版本号不变但内容更新的情况。
  * 2. 版本号比较（兜底）：当 Release body 没有 SHA256，或本地 APK

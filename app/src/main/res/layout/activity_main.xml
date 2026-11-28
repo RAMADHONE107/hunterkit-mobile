@@ -574,7 +574,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="模型管理"
+                            android:text="Kelola Model"
                             android:textColor="#e2e8f0"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -583,7 +583,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="管理 Provider、切换默认模型"
+                            android:text="Kelola Provider, ganti model default"
                             android:textColor="#94a3b8"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -918,7 +918,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="维护工具"
+                            android:text="Alat Pemeliharaan"
                             android:textColor="#e2e8f0"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -927,7 +927,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="重新安装环境 / 电池优化白名单"
+                            android:text="Instal ulang lingkungan / daftar putih optimasi baterai"
                             android:textColor="#94a3b8"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -1053,7 +1053,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="从备份文件恢复环境"
+                            android:text="Pulihkan lingkungan dari file cadangan"
                             android:textColor="#94a3b8"
                             android:textSize="12sp" />
                     </LinearLayout>

@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var activeThread: Thread? = null
     private var activeProgressDialog: android.app.Dialog? = null
     private val recentLog = java.util.ArrayDeque<String>(30)
-    // 完整日志缓冲（不限大小），用于"显示全部"模式
+    // 完整日志缓冲（不限大小），用于"Tampilkan semua"模式
     private val fullLog = java.util.concurrent.ConcurrentLinkedQueue<String>()
     @Volatile private var showAllLogs = false
     /** 当前正在安装的步骤名（"proot"/"deps"/"hermes"/"webui"），null=无 */
@@ -228,13 +228,13 @@ class MainActivity : AppCompatActivity() {
         checkApkUpdateInBackground()
 
         // Step indicators are non-clickable TextViews (progress animation only).
-        // Only "一键安装" and "还原环境" are action buttons.
+        // Only "Instal dengan satu klik" and "Pulihkan lingkungan" are action buttons.
         btnInstallAll.setOnClickListener { runInstallAll() }
         btnSaveEnv.setOnClickListener { onSaveEnvClicked() }
         btnRestoreEnv.setOnClickListener { onRestoreEnvClicked() }
         btnRestoreEnv2.setOnClickListener { onRestoreEnvClicked() }
 
-        // 设置页"版本行"点击 → 进入更新管理二级页面
+        // 设置页"Baris versi"点击 → 进入更新管理二级页面
         btnSettingsUpdates.setOnClickListener {
             val intent = Intent(this, SubSettingsActivity::class.java).apply {
                 putExtra(SubSettingsActivity.EXTRA_CATEGORY, SubSettingsActivity.CATEGORY_UPDATES)
@@ -355,36 +355,19 @@ class MainActivity : AppCompatActivity() {
     /**
      * Enable/disable bottom-nav tabs based on install state.
      *
-     * NOT installed: only show "安装" tab. Dashboard and Settings are
+     * NOT installed: only show "Pasang" tab. Dashboard and Settings are
      * hidden — user must complete installation first.
      *
-     * Installed: hide "安装" tab, show Dashboard + Settings. The install
-     * tab only reappears when user triggers "重新安装环境" from Settings.
+     * Installed: hide "Pasang" tab, show Dashboard + Settings. The install
+     * tab only reappears when user triggers "Instal ulang lingkungan" from Settings.
      */
     private fun refreshNavTabs() {
-        val installed = allStepsDone()
+        // Semua tab selalu terlihat dan bisa ditekan. Sebelum instalasi,
+        // halaman Dasbor/Pengaturan menampilkan placeholder "belum terpasang".
         val menu = bottomNav.menu
-        val installItem = menu.findItem(R.id.nav_install)
-        val dashboardItem = menu.findItem(R.id.nav_dashboard)
-        val settingsItem = menu.findItem(R.id.nav_settings)
-
-        if (installed) {
-            // 环境已安装：隐藏安装 tab，显示仪表盘+设置
-            installItem?.isVisible = false
-            dashboardItem?.isVisible = true
-            dashboardItem?.isEnabled = true
-            settingsItem?.isVisible = true
-            settingsItem?.isEnabled = true
-            // 如果用户还在安装页，自动跳到仪表盘
-            if (installPage.visibility == View.VISIBLE) {
-                bottomNav.selectedItemId = R.id.nav_dashboard
-                switchPage(dashboardPage)
-            }
-        } else {
-            // 环境未安装：只显示安装 tab，隐藏仪表盘+设置
-            installItem?.isVisible = true
-            dashboardItem?.isVisible = false
-            settingsItem?.isVisible = false
+        for (id in listOf(R.id.nav_install, R.id.nav_dashboard, R.id.nav_settings)) {
+            menu.findItem(id)?.isVisible = true
+            menu.findItem(id)?.isEnabled = true
         }
     }
 
@@ -403,7 +386,7 @@ class MainActivity : AppCompatActivity() {
         btnModelManagement.visibility = if (installed) View.VISIBLE else View.GONE
         serviceToggleButton.visibility = if (installed) View.VISIBLE else View.GONE
         chatButton.visibility = if (installed) View.VISIBLE else View.GONE
-        // 仪表盘不再提供"重新安装环境"入口，统一由设置页的"重新安装"按钮触发
+        // 仪表盘不再提供"Instal ulang lingkungan"入口，统一由设置页的"Instal ulang"按钮触发
         retryButton.visibility = View.GONE
         // Service toggle: start ↔ stop
         if (running) {
@@ -435,15 +418,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun restartFromBootstrap() {
-        // 用户点了"重新安装" — 显示完整的安装界面（4 步骤 + 日志面板），
-        // 让用户可以重新点击"一键安装"执行安装。
+        // 用户点了"Instal ulang" — 显示完整的安装界面（4 步骤 + 日志面板），
+        // 让用户可以重新点击"Instal dengan satu klik"执行安装。
         // 不调用 tryAcquireInstallLock（那会显示进度条，但还没开始安装），
         // 也不调用 extractBootstrap（那会刷新配置后弹回仪表盘）。
 
-        // 手动设置 tab 可见性：显示安装，隐藏仪表盘+设置
-        bottomNav.menu.findItem(R.id.nav_install)?.isVisible = true
-        bottomNav.menu.findItem(R.id.nav_dashboard)?.isVisible = false
-        bottomNav.menu.findItem(R.id.nav_settings)?.isVisible = false
+        // Semua tab tetap tersedia; cuma halaman yang aktif yang diganti.
+        refreshNavTabs()
         // 切换到安装页，显示步骤 + 日志面板（不显示进度条）
         switchPage(installPage)
         bottomNav.selectedItemId = R.id.nav_install
@@ -458,7 +439,7 @@ class MainActivity : AppCompatActivity() {
         fullLog.clear()
         // 刷新步骤按钮显示（反映当前安装状态）
         refreshStepButtons()
-        // 确保"一键安装"按钮可用
+        // 确保"Instal dengan satu klik"按钮可用
         btnInstallAll.alpha = 1f
         btnInstallAll.isEnabled = true
         // 隐藏进度条容器（如果之前显示着）
@@ -481,7 +462,7 @@ class MainActivity : AppCompatActivity() {
      * 获取安装锁。
      *
      * @param switchToInstallPage 是否切换到安装页并显示底部进度条。
-     *   - true：用于"一键安装"等需要在安装页显示进度的操作
+     *   - true：用于"Instal dengan satu klik"等需要在安装页显示进度的操作
      *   - false：用于 WebUI/Hermes 在线更新，这些用 styled progress dialog
      *            显示进度，不需要切换页面，避免用户从设置页被弹回安装页
      */
@@ -612,14 +593,14 @@ class MainActivity : AppCompatActivity() {
     private fun installProot() {
         val ok = serverManager.installProot { msg -> appendLog(msg) }
         if (!ok) throw RuntimeException("Failed to install proot")
-        appendLog("✓ proot 已安装")
+        appendLog("✓ proot sudah terinstal")
     }
 
     @Throws(Exception::class)
     private fun installDeps() {
         val ok = serverManager.installDependencies { msg -> appendLog(msg) }
         if (!ok) throw RuntimeException("Failed to install dependencies")
-        appendLog("✓ 依赖已安装（Python + build deps）")
+        appendLog("✓ Dependensi sudah diinstal (Python + dependensi build)")
     }
 
     @Throws(Exception::class)
@@ -636,9 +617,9 @@ class MainActivity : AppCompatActivity() {
                 // posts to the main looper and returns immediately), so the
                 // outer block returns before the dialog is even shown, and
                 // the latch never gets counted down → 120s hang → ANR.
-                appendLog("⏳ Phase 1 失败，等待你确认是否下载工具链并从源码编译…")
+                appendLog("⏳ Fase 1 gagal, menunggu konfirmasi Anda untuk mengunduh toolchain dan mengompilasi dari kode sumber…")
                 val approved = askUserAboutCompile()
-                if (approved) appendLog("已确认编译，开始下载工具链…") else appendLog("已取消编译")
+                if (approved) appendLog("Kompilasi telah dikonfirmasi, mulai mengunduh toolchain…") else appendLog("Kompilasi telah dibatalkan")
                 approved
             },
         )
@@ -646,14 +627,14 @@ class MainActivity : AppCompatActivity() {
         serverManager.configureHermesSkeleton()
         // 不再调 healthCheck —— installHermes 内部已用 `hermes --version`
         // 验证过，重复跑只浪费时间和日志行。
-        appendLog("✓ Hermes Agent 已安装")
+        appendLog("✓ Hermes Agent sudah terinstal")
     }
 
     @Throws(Exception::class)
     private fun installWebUI() {
         val ok = studioInstaller.install { msg -> appendLog(msg) }
         if (!ok) throw RuntimeException("Failed to install hermes-web-ui")
-        appendLog("✓ WebUI 已安装")
+        appendLog("✓ WebUI sudah terinstal")
     }
 
     // ── Environment backup / restore ───────────────────────────────────────
@@ -676,12 +657,12 @@ class MainActivity : AppCompatActivity() {
 
         // 备份类型选择对话框
         val items = arrayOf(
-            "完整环境（~1GB，含 rootfs + 配置 + 数据）",
-            "Hermes Agent 用户数据（会话/记忆/配置，几 MB）",
-            "WebUI 用户数据（数据库/设置/上传，几 MB）",
+            "Lingkungan lengkap (~1 GB, termasuk rootfs + konfigurasi + data)",
+            "Data pengguna Hermes Agent (Sesi/Memori/Konfigurasi, beberapa MB)",
+            "Data pengguna WebUI (database/pengaturan/unggahan, beberapa MB)",
         )
         val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("选择备份内容")
+            .setTitle("Pilih konten cadangan")
             .setItems(items) { _, which ->
                 val type = when (which) {
                     0 -> HermesEnvBackup.BackupType.FULL
@@ -695,7 +676,7 @@ class MainActivity : AppCompatActivity() {
                 if (type == HermesEnvBackup.BackupType.FULL && !hermesDone) {
                     val statusLines = buildString {
                         append(if (prootDone) "✓" else "✗").append(" proot\n")
-                        append(if (depsDone) "✓" else "✗").append(" 依赖 (Python + build deps)\n")
+                        append(if (depsDone) "✓" else "✗").append("Dependensi (Python + build deps)\n")
                         append(if (hermesDone) "✓" else "✗").append(" Hermes Agent\n")
                         append(if (webuiDone) "✓" else "✗").append(" WebUI")
                     }
@@ -734,7 +715,7 @@ class MainActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.env_confirm_restore_title)
             .setMessage(R.string.env_confirm_restore_msg)
-            .setPositiveButton("确认还原") { _, _ ->
+            .setPositiveButton("Konfirmasi pemulihan") { _, _ ->
                 // 用户确认 → 打开 SAF 选择 .tar.gz 备份文件
                 restoreEnvLauncher.launch(arrayOf("application/gzip", "application/x-gzip", "application/x-tar"))
             }
@@ -749,7 +730,7 @@ class MainActivity : AppCompatActivity() {
         if (!tryAcquireInstallLock(switchToInstallPage = false)) return
         val styled = showStyledProgressDialog(
             title = getString(R.string.settings_update_hermes),
-            message = "正在更新 Hermes Agent…",
+            message = "Sedang memperbarui Hermes Agent…",
             onCancel = { activeThread?.interrupt() },
         )
         activeThread = Thread {
@@ -763,9 +744,9 @@ class MainActivity : AppCompatActivity() {
                     activeProgressDialog = null
                     releaseInstallLock()
                     if (ok) {
-                        Toast.makeText(this, "✓ Hermes 已更新", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "✓ Hermes telah diperbarui", Toast.LENGTH_LONG).show()
                     } else {
-                        Toast.makeText(this, "更新失败，详见日志", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Pembaruan gagal. Lihat log untuk detailnya.", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
@@ -774,7 +755,7 @@ class MainActivity : AppCompatActivity() {
                     styled.dialog.dismiss()
                     activeProgressDialog = null
                     releaseInstallLock()
-                    Toast.makeText(this, "更新失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Pembaruan gagal: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.also { it.start() }
@@ -789,7 +770,7 @@ class MainActivity : AppCompatActivity() {
         val wasRunning = studioInstaller.isRunning
         val styled = showStyledProgressDialog(
             title = getString(R.string.settings_update_webui),
-            message = "正在更新 WebUI…",
+            message = "Sedang memperbarui WebUI…",
             onCancel = { activeThread?.interrupt() },
         )
         activeThread = Thread {
@@ -806,12 +787,12 @@ class MainActivity : AppCompatActivity() {
                         refreshStepButtons()
                         // 如果更新前服务在运行，更新后自动重启
                         if (wasRunning) {
-                            appendLog("[update-webui] 服务之前在运行，重启中…")
+                            appendLog("[update-webui] Layanan sebelumnya sedang berjalan, sedang di-restart…")
                             startChatServer()
                         }
-                        Toast.makeText(this, "✓ WebUI 已更新", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "✓ WebUI telah diperbarui", Toast.LENGTH_LONG).show()
                     } else {
-                        Toast.makeText(this, "更新失败，详见日志", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Pembaruan gagal. Lihat log untuk detailnya.", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
@@ -820,7 +801,7 @@ class MainActivity : AppCompatActivity() {
                     styled.dialog.dismiss()
                     activeProgressDialog = null
                     releaseInstallLock()
-                    Toast.makeText(this, "更新失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Pembaruan gagal: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.also { it.start() }
@@ -835,12 +816,12 @@ class MainActivity : AppCompatActivity() {
         val backupType = pendingBackupType
         val title = when (backupType) {
             HermesEnvBackup.BackupType.FULL -> getString(R.string.env_save_progress_title)
-            HermesEnvBackup.BackupType.AGENT_DATA -> "备份 Hermes Agent 数据"
-            HermesEnvBackup.BackupType.WEBUI_DATA -> "备份 WebUI 数据"
+            HermesEnvBackup.BackupType.AGENT_DATA -> "Cadangkan data Hermes Agent"
+            HermesEnvBackup.BackupType.WEBUI_DATA -> "Cadangkan data WebUI"
         }
         val styled = showStyledProgressDialog(
             title = title,
-            message = "正在打包…",
+            message = "Sedang mengemas...",
             onCancel = { activeThread?.interrupt() },
         )
 
@@ -855,9 +836,9 @@ class MainActivity : AppCompatActivity() {
                     activeProgressDialog = null
                     releaseInstallLock()
                     if (ok) {
-                        Toast.makeText(this, "✓ 环境已保存", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "✓ Lingkungan telah disimpan", Toast.LENGTH_LONG).show()
                     } else {
-                        Toast.makeText(this, "保存失败，详见日志", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal menyimpan, lihat log untuk detailnya", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
@@ -866,7 +847,7 @@ class MainActivity : AppCompatActivity() {
                     styled.dialog.dismiss()
                     activeProgressDialog = null
                     releaseInstallLock()
-                    Toast.makeText(this, "保存失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menyimpan: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.also { it.start() }
@@ -880,7 +861,7 @@ class MainActivity : AppCompatActivity() {
         if (!tryAcquireInstallLock()) return
         val styled = showStyledProgressDialog(
             title = getString(R.string.env_restore_progress_title),
-            message = "正在还原环境…",
+            message = "Sedang memulihkan lingkungan…",
             onCancel = { activeThread?.interrupt() },
         )
 
@@ -907,9 +888,9 @@ class MainActivity : AppCompatActivity() {
                         refreshStepButtons()
                         refreshNavTabs()
                         refreshDashboardState()
-                        Toast.makeText(this, "✓ 环境已还原", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "✓ Lingkungan telah dipulihkan", Toast.LENGTH_LONG).show()
                     } else {
-                        Toast.makeText(this, "还原失败，详见日志", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal memulihkan, lihat log untuk detailnya", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
@@ -918,7 +899,7 @@ class MainActivity : AppCompatActivity() {
                     styled.dialog.dismiss()
                     activeProgressDialog = null
                     releaseInstallLock()
-                    Toast.makeText(this, "还原失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Pemulihan gagal: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.also { it.start() }
@@ -1027,13 +1008,13 @@ class MainActivity : AppCompatActivity() {
     // ── Screen transitions ──────────────────────────────────────────────────
 
     private fun showDoneScreen() {
-        // 安装完成：保持安装页步骤按钮可见（显示"✓ 已安装"）+ 解锁导航。
+        // 安装完成：保持安装页步骤按钮可见（显示"✓ Sudah terinstal"）+ 解锁导航。
         // 不再自动跳转 dashboard —— 用户可手动切到仪表盘使用 Hermes。
         showSteps()
         refreshDashboardState()
         updateChatButtonLabel()
         refreshNavTabs()
-        appendLog("✓ 全部安装完成！可切到「仪表盘」开始使用")
+        appendLog("✓ Semua instalasi selesai! Anda dapat beralih ke "Dasbor" untuk mulai menggunakannya")
     }
 
     // ── Chat UI ─────────────────────────────────────────────────────────────
@@ -1068,11 +1049,11 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * 获取带通道标识的版本显示文本。
-     * 测试版追加 "(测试版)" 后缀，正式版不追加。
+     * 测试版追加 "Versi Test" 后缀，正式版不追加。
      */
     private fun getVersionDisplayText(): String {
         val ver = getVersionName()
-        return if (isBetaBuild()) "$ver (测试版)" else ver
+        return if (isBetaBuild()) "$ver (versi beta)" else ver
     }
 
     /** 本地已安装 APK 的文件路径，用于 SHA256 比较 */
@@ -1134,7 +1115,7 @@ class MainActivity : AppCompatActivity() {
                 if (update != null) {
                     showApkUpdateDialog(update)
                 } else {
-                    Toast.makeText(this, "已是最新版本", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Sudah versi terbaru", Toast.LENGTH_SHORT).show()
                 }
             }
         }.start()
@@ -1142,27 +1123,27 @@ class MainActivity : AppCompatActivity() {
 
     /** 显示更新日志对话框，用户可选择下载更新 */
     private fun showApkUpdateDialog(update: ApkUpdateInfo) {
-        val channelLabel = if (update.isBeta) "测试版" else "正式版"
+        val channelLabel = if (update.isBeta) "Versi beta" else "Versi resmi"
 
         // 格式化更新日志：去除 markdown 标记符号
         val changelog = formatChangelog(update.changelog)
 
         val message = buildString {
-            append("版本：${update.version}（$channelLabel）\n")
+            append("Versi: ${update.version}（$channelLabel）\n")
             if (update.fileSize > 0) {
-                append("大小：${update.fileSize / 1024 / 1024}MB\n")
+                append("Ukuran: ${update.fileSize / 1024 / 1024}MB\n")
             }
-            append("\n更新日志：\n\n")
+            append("\n Catatan Pembaruan: \n\n")
             append(changelog)
         }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("发现新版本 ${update.tagName}")
+            .setTitle("Ditemukan versi baru ${update.tagName}")
             .setMessage(message)
-            .setPositiveButton("下载更新") { _, _ ->
+            .setPositiveButton("Unduh pembaruan") { _, _ ->
                 downloadAndInstallApk(update)
             }
-            .setNegativeButton("稍后再说", null)
+            .setNegativeButton("Bicarakan lagi nanti", null)
             .setCancelable(true)
             .show()
     }
@@ -1175,7 +1156,7 @@ class MainActivity : AppCompatActivity() {
             .replace(Regex("`(.+?)`"), "$1")                            // 行内代码
             .replace("---", "────────────────")                         // 分隔线
             .trim()
-            .ifEmpty { "（无更新日志）" }
+            .ifEmpty { "(Tidak ada catatan pembaruan)" }
     }
 
     /** 下载 APK 并触发安装 */
@@ -1189,10 +1170,10 @@ class MainActivity : AppCompatActivity() {
 
         // 进度对话框
         val progressDialog = MaterialAlertDialogBuilder(this)
-            .setTitle("正在下载 ${update.tagName}")
-            .setMessage("准备下载…")
+            .setTitle("Sedang mengunduh ${update.tagName}")
+            .setMessage("Mempersiapkan unduhan…")
             .setCancelable(false)
-            .setNegativeButton("取消") { dialog, _ ->
+            .setNegativeButton("Batal") { dialog, _ ->
                 dialog.dismiss()
             }
             .create()
@@ -1204,7 +1185,7 @@ class MainActivity : AppCompatActivity() {
             for (url in urls) {
                 try {
                     runOnUiThread {
-                        progressDialog.setMessage("正在下载（${url.substringBefore("://")}）…\n0%")
+                        progressDialog.setMessage("Sedang mengunduh (${url.substringBefore("://")}）…\n0%")
                     }
 
                     Log.i(TAG, "Downloading APK from: $url")
@@ -1239,7 +1220,7 @@ class MainActivity : AppCompatActivity() {
                             if (pct != lastProgress && pct % 5 == 0) {
                                 lastProgress = pct
                                 runOnUiThread {
-                                    progressDialog.setMessage("正在下载…\n$pct%")
+                                    progressDialog.setMessage("Sedang mengunduh...\n$pct%")
                                 }
                             }
                         }
@@ -1265,13 +1246,13 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 progressDialog.dismiss()
                 if (success) {
-                    Toast.makeText(this, "下载完成，正在启动安装…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Pengunduhan selesai, memulai instalasi…", Toast.LENGTH_SHORT).show()
                     installApk(apkFile)
                 } else {
                     MaterialAlertDialogBuilder(this)
-                        .setTitle("下载失败")
-                        .setMessage("所有下载源均失败：${lastError ?: "未知错误"}\n\n可尝试切换更新源后重试。")
-                        .setPositiveButton("确定", null)
+                        .setTitle("Gagal mengunduh")
+                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "未知错误"}\n\n Anda dapat mencoba mengganti sumber pembaruan, lalu mencoba lagi.")
+                        .setPositiveButton("OK", null)
                         .show()
                 }
             }
@@ -1296,7 +1277,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         } catch (e: Exception) {
             Log.e(TAG, "installApk failed", e)
-            Toast.makeText(this, "无法启动安装：${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Tidak dapat memulai instalasi: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1309,10 +1290,10 @@ class MainActivity : AppCompatActivity() {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                 val channel = android.app.NotificationChannel(
                     NOTIF_CHANNEL_UPDATES,
-                    "Hermes 应用更新",
+                    "Pembaruan Aplikasi Hermes",
                     android.app.NotificationManager.IMPORTANCE_DEFAULT
                 ).apply {
-                    description = "检测到新版本时提醒更新"
+                    description = "Berikan pemberitahuan pembaruan saat versi baru terdeteksi"
                 }
                 manager.createNotificationChannel(channel)
             }
@@ -1327,8 +1308,8 @@ class MainActivity : AppCompatActivity() {
 
             val notification = androidx.core.app.NotificationCompat.Builder(this, NOTIF_CHANNEL_UPDATES)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("发现新版本 ${update.tagName}")
-                .setContentText("点击查看更新日志并下载")
+                .setContentTitle("Ditemukan versi baru ${update.tagName}")
+                .setContentText("Klik untuk melihat catatan pembaruan dan mengunduh")
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build()
@@ -1368,7 +1349,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * 启动服务（不自动打开 WebView）。用户可之后点"聊天界面"打开。
+     * 启动服务（不自动打开 WebView）。用户可之后点"Antarmuka obrolan"打开。
      */
     private fun startChatServer() {
         val styled = showStyledProgressDialog(
@@ -1390,7 +1371,7 @@ class MainActivity : AppCompatActivity() {
                     activeProgressDialog = null
                     refreshDashboardState()
                     if (ok) {
-                        Toast.makeText(this, "✓ 服务已启动", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "✓ Layanan telah dimulai", Toast.LENGTH_SHORT).show()
                     } else {
                         // 显示真实的服务器输出 + server.log
                         val serverLog = studioInstaller.getServerLog()?.trim()
@@ -1402,11 +1383,11 @@ class MainActivity : AppCompatActivity() {
                                 append(serverLog)
                             }
                             if (raw.isNotEmpty()) {
-                                append("\n\n═══ 进程输出 ═══\n")
+                                append("\n\n═══ Output Proses ═══\n")
                                 append(raw)
                             }
                         }
-                        appendLog("[error] hermes-web-ui 启动失败")
+                        appendLog("[error] Gagal memulai hermes-web-ui")
                         if (!serverLog.isNullOrEmpty()) {
                             appendLog("[error] server.log:\n$serverLog")
                         }
@@ -1443,7 +1424,7 @@ class MainActivity : AppCompatActivity() {
                     styled.dialog.dismiss()
                     activeProgressDialog = null
                     refreshDashboardState()
-                    Toast.makeText(this, "✓ 服务已停止", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "✓ Layanan telah dihentikan", Toast.LENGTH_SHORT).show()
                 }
             }
         }.also { activeThread = it; it.start() }
@@ -1573,19 +1554,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun showStepError(step: String, error: String, tail: String) {
         val stepName = when (step) {
-            "proot" -> "安装 proot"
-            "deps" -> "安装依赖"
-            "hermes" -> "安装 Hermes Agent"
-            "webui" -> "安装 WebUI"
-            "install-all" -> "一键安装"
+            "proot" -> "Instal proot"
+            "deps" -> "Instal dependensi"
+            "hermes" -> "Instal Hermes Agent"
+            "webui" -> "Instal WebUI"
+            "install-all" -> "Instal dengan satu klik"
             else -> step
         }
         val fullError = buildString {
-            append("步骤 [$stepName] 失败\n\n")
-            append("错误: $error\n\n")
-            append("最后日志:\n")
+            append("Langkah [$stepName] gagal\n\n")
+            append("Kesalahan: $error\n\n")
+            append("Catatan terakhir: \n")
             if (tail.isBlank()) {
-                append("  (无日志)\n")
+                append("(Tidak ada catatan)\n")
             } else {
                 tail.lines().forEach { append("  ").append(it).append('\n') }
             }
@@ -1707,20 +1688,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 重建"当前操作"视图：只显示 recentLog 里的最近 30 行。 */
+    /** 重建"Operasi saat ini"视图：只显示 recentLog 里的最近 30 行。 */
     private fun rebuildCurrentLogView() {
         val text = synchronized(recentLog) { recentLog.joinToString("\n") }
         logView.text = if (text.isEmpty()) "" else text + "\n"
     }
 
-    /** 重建"全部日志"视图：从 fullLog 重建。
+    /** 重建"Semua log"视图：从 fullLog 重建。
      *  如果日志超过 2000 行，只显示最后 2000 行（TextView 渲染限制），
      *  并在顶部注明总行数。 */
     private fun rebuildFullLogView() {
         val total = fullLog.size
         val displayLimit = 2000
         val lines = if (total > displayLimit) {
-            val header = "…（显示最近 $displayLimit 行，共 $total 行）\n\n"
+            val header = "…(Menampilkan $displayLimit baris terakhir dari total $total baris)\n\n"
             val tail = fullLog.toList().takeLast(displayLimit)
             header + tail.joinToString("\n")
         } else {
@@ -1821,7 +1802,7 @@ class MainActivity : AppCompatActivity() {
                     // a merely-quiet phase.
                     if (now - lastProgressTime > 5000) {
                         val secs = (now - lastProgressTime) / 1000
-                        appendLog("… 仍在运行中 (${secs}s)")
+                        appendLog("… Masih berjalan (${secs}s)")
                     }
                 }
                 heartbeatHandler.postDelayed(this, 5000)
@@ -1878,50 +1859,50 @@ class MainActivity : AppCompatActivity() {
 
         // proot 步骤 (0-30) — rootfs 下载 + 解压 + 验证
         when {
-            l.contains("proot: 检查环境") -> setProgress(1, "proot")
-            l.contains("下载 Ubuntu rootfs") -> setProgress(2, "proot")
-            l.contains("尝试下载") -> setProgress(3, "proot")
-            l.contains("下载中…") -> {
-                // "下载中… 45% (12.3MB)" → 映射到 proot band 2-10
+            l.contains("proot: Memeriksa lingkungan") -> setProgress(1, "proot")
+            l.contains("Unduh Ubuntu rootfs") -> setProgress(2, "proot")
+            l.contains("Coba unduh") -> setProgress(3, "proot")
+            l.contains("Sedang mengunduh…") -> {
+                // "Sedang mengunduh… 45% (12,3 MB)" → 映射到 proot band 2-10
                 val pct = Regex("(\\d+)%").find(l)?.groupValues?.get(1)?.toIntOrNull() ?: 0
                 setProgress(2 + pct * 8 / 100, "proot")
             }
-            l.contains("✓ 下载完成") -> setProgress(10, "proot")
-            l.contains("提取中…") -> {
-                // "提取中… 4000 个条目" → 映射到 12-22
-                val n = Regex("(\\d+) 个条目").find(l)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            l.contains("✓ Unduhan selesai") -> setProgress(10, "proot")
+            l.contains("Sedang mengekstraksi…") -> {
+                // "Sedang mengekstraksi… 4000 entri" → 映射到 12-22
+                val n = Regex("(\\d+) entri").find(l)?.groupValues?.get(1)?.toIntOrNull() ?: 0
                 setProgress((12 + n / 1000).coerceAtMost(22), "proot")
             }
-            l.contains("创建符号链接") -> setProgress(24, "proot")
-            l.contains("✓ rootfs 提取完成") -> setProgress(26, "proot")
+            l.contains("Buat tautan simbolis") -> setProgress(24, "proot")
+            l.contains("✓ Ekstraksi rootfs selesai") -> setProgress(26, "proot")
             l.contains("Configuring rootfs") -> setProgress(28, "proot")
-            l.contains("proot: 验证可执行") -> setProgress(29, "proot")
-            l.contains("✓ proot 可用") -> setProgress(30, "proot")
+            l.contains("proot: Memverifikasi file yang dapat dieksekusi") -> setProgress(29, "proot")
+            l.contains("✓ proot tersedia") -> setProgress(30, "proot")
         }
 
         // deps 步骤 (25-50) — python + build deps 合并
         when {
             l.contains("deps: apt-get update") -> setProgress(27, "deps")
             l.contains("deps: apt-get install") -> setProgress(35, "deps")
-            l.contains("✓ 依赖已安装") -> setProgress(50, "deps")
+            l.contains("✓ Dependensi sudah diinstal") -> setProgress(50, "deps")
             // 兼容旧日志格式（installDependencies 内部可能输出旧格式消息）
             l.contains("Python: apt-get update") -> setProgress(27, "deps")
             l.contains("Python: apt-get install") -> setProgress(35, "deps")
-            l.contains("✓ Python 已安装") -> setProgress(40, "deps")
+            l.contains("✓ Python sudah terinstal") -> setProgress(40, "deps")
             l.contains("build deps: apt-get update") -> setProgress(42, "deps")
             l.contains("build deps: apt-get install") -> setProgress(45, "deps")
-            l.contains("✓ build deps 已安装") -> setProgress(50, "deps")
+            l.contains("✓ build deps sudah terinstal") -> setProgress(50, "deps")
         }
 
         // hermes 步骤 (50-80) — tarball 优先 + venv + pip
         when {
-            l.contains("尝试 tarball 下载") -> setProgress(52, "hermes")
-            l.contains("✓ tarball 解压成功") -> setProgress(55, "hermes")
-            l.contains("tarball 全部失败") -> setProgress(52, "hermes")
+            l.contains("Coba unduh tarball") -> setProgress(52, "hermes")
+            l.contains("✓ Tarball berhasil diekstrak") -> setProgress(55, "hermes")
+            l.contains("Semua tarball gagal") -> setProgress(52, "hermes")
             l.contains("git clone from") -> setProgress(53, "hermes")
-            l.contains("✓ 克隆成功") -> setProgress(55, "hermes")
-            l.contains("创建 Python venv") -> setProgress(60, "hermes")
-            l.contains("venv 已存在") -> setProgress(60, "hermes")
+            l.contains("✓ Berhasil dikloning") -> setProgress(55, "hermes")
+            l.contains("Buat Python venv") -> setProgress(60, "hermes")
+            l.contains("venv sudah ada") -> setProgress(60, "hermes")
             l.contains("pip install -e") -> setProgress(62, "hermes")
             l.contains("Collecting ") && l.contains("from hermes-agent") -> setProgress(64, "hermes")
             l.contains("Building wheels") || l.contains("Building editable") -> setProgress(68, "hermes")
@@ -1934,10 +1915,10 @@ class MainActivity : AppCompatActivity() {
         // webui 步骤 (80-100) — node.js + npm install
         when {
             l.contains("Installing hermes-web-ui") -> setProgress(82, "webui")
-            l.contains("Node.js >=23 已安装") -> setProgress(85, "webui")
+            l.contains("Node.js >=23 sudah terinstal") -> setProgress(85, "webui")
             l.contains("npm install -g") -> setProgress(87, "webui")
             l.contains("✓ hermes-web-ui installed") -> setProgress(95, "webui")
-            l.contains("✓ WebUI 已安装") -> setProgress(100, "webui")
+            l.contains("✓ WebUI sudah terinstal") -> setProgress(100, "webui")
         }
     }
 

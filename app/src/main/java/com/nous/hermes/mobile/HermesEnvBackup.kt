@@ -88,13 +88,13 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
         val rootfs = File(filesDir, "rootfs")
         val home = File(filesDir, "home")
         if (!File(rootfs, "ubuntu/bin/bash").exists()) {
-            onProgress("错误：未检测到已安装的环境，无法备份")
+            onProgress("Error: Tidak terdeteksi adanya lingkungan yang terinstal, sehingga tidak dapat dicadangkan")
             return false
         }
 
         val tmpArchive = File(cacheDir, "hermes-env-backup-${System.currentTimeMillis()}.tar.gz")
         try {
-            onProgress("正在打包环境（可能需要 1-3 分钟）…")
+            onProgress("Sedang mengemas lingkungan (mungkin memerlukan waktu 1-3 menit)…")
 
             // 用系统 toybox tar（不依赖 proot/prefix，还原时 rootfs 已清空也能用）。
             // tar -cf - 写到 stdout 不压缩，Java GZIPOutputStream 压缩，
@@ -139,7 +139,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
                             gzOut.write(buf, 0, n)
                             totalRead += n
                             if (totalRead % (50 * 1024 * 1024) < n) {
-                                onProgress("打包中… ${formatSize(totalRead)}")
+                                onProgress("Sedang mengemas... ${formatSize(totalRead)}")
                             }
                             n = inp.read(buf)
                         }
@@ -148,7 +148,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             } catch (e: Exception) {
                 Log.e(TAG, "GZIP write failed: ${e.message}")
                 proc.destroyForcibly()
-                onProgress("错误：打包失败 — ${e.message}")
+                onProgress("Error: Gagal mengemas — ${e.message}")
                 return false
             }
 
@@ -156,12 +156,12 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             val code = proc.waitFor()
             if (code != 0) {
                 Log.e(TAG, "tar failed with code $code (read $totalRead bytes)")
-                onProgress("错误：tar 打包失败（exit=$code）")
+                onProgress("Error: Gagal membuat paket tar (exit=$code)")
                 return false
             }
 
             val archiveSize = tmpArchive.length()
-            onProgress("打包完成：${formatSize(archiveSize)}，正在写入目标文件…")
+            onProgress("Pengemasan selesai: ${formatSize(archiveSize)}, sedang menulis ke file tujuan...")
             Log.i(TAG, "Backup archive size: $archiveSize bytes")
 
             // 复制到用户选定的 Uri
@@ -174,21 +174,21 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
                         out.write(buf, 0, n)
                         copied += n
                         if (copied % (10 * 1024 * 1024) < n) {
-                            onProgress("写入中… ${formatSize(copied)} / ${formatSize(archiveSize)}")
+                            onProgress("Sedang menulis... ${formatSize(copied)} / ${formatSize(archiveSize)}")
                         }
                         n = inp.read(buf)
                     }
                 }
             } ?: run {
-                onProgress("错误：无法打开目标文件写入")
+                onProgress("Kesalahan: Tidak dapat membuka file target untuk ditulis")
                 return false
             }
 
-            onProgress("✓ 环境已备份到目标位置")
+            onProgress("✓ Lingkungan telah dicadangkan ke lokasi target")
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Backup failed", e)
-            onProgress("错误：${e.message ?: "备份失败"}")
+            onProgress("Kesalahan: ${e.message ?: "备份失败"}")
             return false
         } finally {
             tmpArchive.delete()
@@ -220,18 +220,18 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
 
         // 检查数据目录是否存在
         if (!srcDir.exists()) {
-            onProgress("错误：未检测到 $label 数据目录")
+            onProgress("Kesalahan: Direktori data $label tidak terdeteksi")
             return false
         }
         val hasData = dataPaths.any { File(srcDir, it).exists() }
         if (!hasData) {
-            onProgress("错误：未检测到 $label 用户数据，无法备份")
+            onProgress("Kesalahan: Data pengguna $label tidak terdeteksi, tidak dapat dicadangkan")
             return false
         }
 
         val tmpArchive = File(cacheDir, "hermes-data-backup-${System.currentTimeMillis()}.tar.gz")
         try {
-            onProgress("正在打包 $label 用户数据…")
+            onProgress("Sedang mengemas data pengguna $label…")
 
             // 构建 tar 命令：cd srcDir && tar -cf - --exclude logs dataPath1 dataPath2
             val excludesArg = listOf(
@@ -283,7 +283,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             } catch (e: Exception) {
                 Log.e(TAG, "GZIP write failed: ${e.message}")
                 proc.destroyForcibly()
-                onProgress("错误：打包失败 — ${e.message}")
+                onProgress("Error: Gagal mengemas — ${e.message}")
                 return false
             }
 
@@ -291,12 +291,12 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             val code = proc.waitFor()
             if (code != 0) {
                 Log.e(TAG, "tar failed with code $code (read $totalRead bytes)")
-                onProgress("错误：tar 打包失败（exit=$code）")
+                onProgress("Error: Gagal membuat paket tar (exit=$code)")
                 return false
             }
 
             val archiveSize = tmpArchive.length()
-            onProgress("打包完成：${formatSize(archiveSize)}，正在写入目标文件…")
+            onProgress("Pengemasan selesai: ${formatSize(archiveSize)}, sedang menulis ke file tujuan...")
 
             context.contentResolver.openOutputStream(targetUri)?.use { out ->
                 FileInputStream(tmpArchive).use { inp ->
@@ -308,15 +308,15 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
                     }
                 }
             } ?: run {
-                onProgress("错误：无法打开目标文件写入")
+                onProgress("Kesalahan: Tidak dapat membuka file target untuk ditulis")
                 return false
             }
 
-            onProgress("✓ $label 用户数据已备份到目标位置")
+            onProgress("✓ Data pengguna $label telah dicadangkan ke lokasi tujuan")
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Data backup failed", e)
-            onProgress("错误：${e.message ?: "备份失败"}")
+            onProgress("Kesalahan: ${e.message ?: "备份失败"}")
             return false
         } finally {
             tmpArchive.delete()
@@ -340,11 +340,11 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
                 read == 2 && header.contentEquals(GZIP_MAGIC)
             } ?: false
             if (!magicOk) {
-                onProgress("错误：所选文件不是有效的 .tar.gz 备份")
+                onProgress("Error: File yang dipilih bukan file cadangan .tar.gz yang valid")
                 return false
             }
 
-            onProgress("正在读取备份文件…")
+            onProgress("Sedang membaca file cadangan…")
             context.contentResolver.openInputStream(sourceUri)?.use { inp ->
                 FileOutputStream(tmpArchive).use { out ->
                     val buf = ByteArray(64 * 1024)
@@ -358,25 +358,25 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
                     Log.i(TAG, "Restore archive copied: $totalCopied bytes")
                 }
             } ?: run {
-                onProgress("错误：无法读取备份文件")
+                onProgress("Kesalahan: Tidak dapat membaca file cadangan")
                 return false
             }
 
             // 校验完整性（用系统 tar，还原时 rootfs 可能已清空 proot 不可用）
-            onProgress("校验备份完整性…")
+            onProgress("Memeriksa keutuhan cadangan…")
             val testProc = ProcessBuilder(
                 "/system/bin/sh", "-c",
                 "tar -tzf \"${tmpArchive.absolutePath}\" >/dev/null 2>&1"
             ).redirectErrorStream(true).start()
             val testCode = testProc.waitFor()
             if (testCode != 0) {
-                onProgress("错误：备份文件已损坏或格式不支持")
+                onProgress("Error: File cadangan rusak atau formatnya tidak didukung")
                 Log.e(TAG, "tar test failed (code=$testCode)")
                 return false
             }
 
             // 清空旧环境
-            onProgress("清除现有环境…")
+            onProgress("Hapus lingkungan yang ada…")
             for (dirName in BACKUP_DIR_NAMES) {
                 val dir = File(filesDir, dirName)
                 try {
@@ -387,7 +387,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             }
 
             // 解压到 filesDir（系统 toybox tar 支持 -xzf）
-            onProgress("正在解压环境（可能需要 1-2 分钟）…")
+            onProgress("Sedang mengekstrak lingkungan (mungkin membutuhkan waktu 1-2 menit)…")
             val proc = ProcessBuilder(
                 "tar", "-xzf", tmpArchive.absolutePath,
                 "-C", filesDir.absolutePath,
@@ -403,7 +403,7 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             }
             val code = proc.waitFor()
             if (code != 0) {
-                onProgress("错误：解压失败（exit=$code）")
+                onProgress("Kesalahan: Gagal mengekstrak (exit=$code)")
                 Log.e(TAG, "tar extract failed: $out")
                 return false
             }
@@ -412,16 +412,16 @@ class HermesEnvBackup(private val context: Context, private val serverMgr: Herme
             val bashOk = File(filesDir, "rootfs/ubuntu/bin/bash").exists()
             val hermesOk = File(filesDir, "home/hermes-agent/.venv/bin/activate").exists()
             if (!bashOk) {
-                onProgress("错误：还原后缺少 rootfs/ubuntu/bin/bash，备份可能不完整")
+                onProgress("Kesalahan: rootfs/ubuntu/bin/bash tidak ada setelah pemulihan, kemungkinan cadangan tidak lengkap")
                 return false
             }
             // 刷新系统配置（resolv.conf/proc_fakes 等可能被覆盖或缺失）
             BootstrapManager.ensureSystemConfig(context)
-            onProgress(if (hermesOk) "✓ 环境还原成功，Hermes 可用" else "✓ 环境还原成功，但 Hermes 未安装（可能是仅备份了部分）")
+            onProgress(if (hermesOk) "✓ Lingkungan berhasil dipulihkan, Hermes tersedia" else "✓ Pemulihan lingkungan berhasil, tetapi Hermes tidak terinstal (mungkin hanya sebagian yang dicadangkan)")
             return true
         } catch (e: Exception) {
             Log.e(TAG, "Restore failed", e)
-            onProgress("错误：${e.message ?: "还原失败"}")
+            onProgress("Kesalahan: ${e.message ?: "还原失败"}")
             return false
         } finally {
             tmpArchive.delete()

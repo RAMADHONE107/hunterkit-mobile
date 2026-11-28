@@ -181,7 +181,7 @@ object BootstrapManager {
     ): Boolean {
         for (url in ROOTFS_URLS) {
             val host = url.substringAfter("://").substringBefore("/")
-            onProgress("尝试下载: $host …")
+            onProgress("Coba unduh: $host …")
             try {
                 val conn = URL(url).openConnection() as HttpURLConnection
                 conn.connectTimeout = 30000
@@ -205,7 +205,7 @@ object BootstrapManager {
                             downloaded += n
                             if (total > 0 && downloaded % (5 * 1024 * 1024) < n) {
                                 val pct = downloaded * 100 / total
-                                onProgress("下载中… $pct% (${formatSize(downloaded)})")
+                                onProgress("Sedang mengunduh... $pct% (${formatSize(downloaded)})")
                             }
                             n = inp.read(buf)
                         }
@@ -213,15 +213,15 @@ object BootstrapManager {
                 }
                 conn.disconnect()
                 if (outFile.length() < 1024 * 1024) {
-                    onProgress("tarball 太小 (${outFile.length()} 字节)，可能是错误页")
+                    onProgress("Tarball terlalu kecil (${outFile.length()} byte), mungkin merupakan halaman kesalahan")
                     outFile.delete()
                     continue
                 }
-                onProgress("✓ 下载完成 (${formatSize(outFile.length())})")
+                onProgress("✓ Unduhan selesai (${formatSize(outFile.length())})")
                 return true
             } catch (e: Exception) {
                 Log.w(TAG, "Download from $host failed: ${e.message}")
-                onProgress("$host 下载失败: ${e.message}")
+                onProgress("$host Gagal mengunduh: ${e.message}")
                 outFile.delete()
             }
         }
@@ -255,7 +255,7 @@ object BootstrapManager {
                     while (entry != null) {
                         entryCount++
                         if (entryCount % 2000 == 0 && entryCount - lastProgress >= 2000) {
-                            onProgress("提取中… $entryCount 个条目")
+                            onProgress("Sedang mengekstraksi… $entryCount entri")
                             lastProgress = entryCount
                         }
                         extractEntry(tar, entry!!, destDir, symlinks)
@@ -265,7 +265,7 @@ object BootstrapManager {
             }
         }
 
-        onProgress("创建符号链接 (${symlinks.size} 个)…")
+        onProgress("Buat tautan simbolis (${symlinks.size})…")
         for ((target, linkPath) in symlinks) {
             try {
                 val linkFile = File(linkPath)
@@ -277,7 +277,7 @@ object BootstrapManager {
                 Log.d(TAG, "symlink $linkPath -> $target: ${e.message}")
             }
         }
-        onProgress("✓ rootfs 提取完成（$entryCount 个条目）")
+        onProgress("✓ Ekstraksi rootfs selesai ($entryCount entri)")
     }
 
     private fun extractEntry(

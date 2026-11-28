@@ -97,7 +97,7 @@ class TerminalActivity : AppCompatActivity() {
 
         // 会话管理按钮
         val sessionBtn = TextView(this).apply {
-            text = "会话 +"
+            text = "Sesi +"
             setTextColor(0xFFe2e8f0.toInt())
             textSize = 12f
             gravity = Gravity.CENTER
@@ -120,7 +120,7 @@ class TerminalActivity : AppCompatActivity() {
 
         // 退出终端按钮
         val exitBtn = TextView(this).apply {
-            text = "退出"
+            text = "Keluar"
             setTextColor(0xFFfca5a5.toInt())
             textSize = 12f
             gravity = Gravity.CENTER
@@ -176,7 +176,7 @@ class TerminalActivity : AppCompatActivity() {
                 if (text.isNotEmpty()) {
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("terminal", text))
-                    Toast.makeText(this@TerminalActivity, "已复制终端内容", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@TerminalActivity, "Konten terminal telah disalin", Toast.LENGTH_SHORT).show()
                 }
                 true
             }
@@ -266,7 +266,7 @@ class TerminalActivity : AppCompatActivity() {
                 if (text.isNotEmpty()) {
                     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("terminal", text))
-                    Toast.makeText(this@TerminalActivity, "已复制", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@TerminalActivity, "Tersalin", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -299,7 +299,7 @@ class TerminalActivity : AppCompatActivity() {
         ))
         setContentView(container)
 
-        container.setSwipeHint(PREF_SWIPE_HINT_SHOWN, "从屏幕左边缘向右滑动可退出终端（会话保留）")
+        container.setSwipeHint(PREF_SWIPE_HINT_SHOWN, "Geser dari tepi kiri layar ke kanan untuk keluar dari terminal (sesi dipertahankan)")
 
         // 连接或创建终端会话
         connectTerminal(statusText)
@@ -328,17 +328,17 @@ class TerminalActivity : AppCompatActivity() {
 
         if (TerminalSession.isRunning()) {
             // 恢复现有会话
-            statusText.text = "已有会话"
+            statusText.text = "Sudah ada sesi"
             val replay = TerminalSession.reconnect(
                 onOutput = { bytes, len ->
                     terminalView.appendOutput(bytes, len)
                 },
                 onExit = { code ->
                     handler.post {
-                        val msg = "\n[进程退出，code=$code]\n"
+                        val msg = "\n[Proses keluar, code=$code]\n"
                         terminalView.appendOutput(msg.toByteArray(), msg.toByteArray().size)
-                        Toast.makeText(this, "Shell 已退出", Toast.LENGTH_SHORT).show()
-                        statusText.text = "已退出"
+                        Toast.makeText(this, "Shell telah keluar", Toast.LENGTH_SHORT).show()
+                        statusText.text = "Sudah keluar"
                     }
                 }
             )
@@ -351,7 +351,7 @@ class TerminalActivity : AppCompatActivity() {
             Log.i(TAG, "Reconnected to existing terminal session")
         } else {
             // 创建新会话
-            statusText.text = "启动中…"
+            statusText.text = "Sedang memulai..."
             startPtyShell(statusText)
         }
     }
@@ -370,8 +370,8 @@ class TerminalActivity : AppCompatActivity() {
                     "export PATH=/root/home/hermes-agent/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; " +
                     "export TERM=xterm-256color; " +
                     "export PS1='\\u@\\h:\\w\\$ '; " +
-                    "echo '  Hermes Agent 终端 — proot + Ubuntu 24.04'; " +
-                    "echo '  输入 hermes --help 查看可用命令 | 输入 exit 退出 shell'; " +
+                    "echo '  Terminal Hermes Agent — proot + Ubuntu 24.04'; " +
+                    "echo '  Ketik hermes --help untuk melihat perintah yang tersedia | Ketik exit untuk keluar dari shell'; " +
                     "exec bash --login"
                 )
 
@@ -383,10 +383,10 @@ class TerminalActivity : AppCompatActivity() {
                 val result = PtyNative.createSubprocess(cmd, env)
                 if (result == null) {
                     handler.post {
-                        val msg = "[错误: 无法创建 PTY]\n"
+                        val msg = "[Error: Tidak dapat membuat PTY]\n"
                         terminalView.appendOutput(msg.toByteArray(), msg.toByteArray().size)
-                        Toast.makeText(this, "终端启动失败", Toast.LENGTH_LONG).show()
-                        statusText.text = "启动失败"
+                        Toast.makeText(this, "Gagal memulai terminal", Toast.LENGTH_LONG).show()
+                        statusText.text = "Gagal memulai"
                     }
                     return@Thread
                 }
@@ -408,10 +408,10 @@ class TerminalActivity : AppCompatActivity() {
                     },
                     onExit = { code ->
                         handler.post {
-                            val msg = "\n[进程退出，code=$code]\n"
+                            val msg = "\n[Proses keluar, code=$code]\n"
                             terminalView.appendOutput(msg.toByteArray(), msg.toByteArray().size)
-                            Toast.makeText(this, "Shell 已退出", Toast.LENGTH_SHORT).show()
-                            statusText.text = "已退出"
+                            Toast.makeText(this, "Shell telah keluar", Toast.LENGTH_SHORT).show()
+                            statusText.text = "Sudah keluar"
                         }
                     }
                 )
@@ -422,10 +422,10 @@ class TerminalActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Log.e(TAG, "PTY shell failed", e)
                 handler.post {
-                    val msg = "\n[错误: ${e.message}]\n"
+                    val msg = "\n[Kesalahan: ${e.message}]\n"
                     terminalView.appendOutput(msg.toByteArray(), msg.toByteArray().size)
-                    Toast.makeText(this, "终端启动失败: ${e.message}", Toast.LENGTH_LONG).show()
-                    statusText.text = "启动失败"
+                    Toast.makeText(this, "Terminal gagal diaktifkan: ${e.message}", Toast.LENGTH_LONG).show()
+                    statusText.text = "Gagal memulai"
                 }
             }
         }.start()
@@ -466,13 +466,13 @@ class TerminalActivity : AppCompatActivity() {
     private fun showSessionDialog(statusText: TextView) {
         val sessionList = TerminalSession.getSessionList()
         val items = if (sessionList.isEmpty()) {
-            arrayOf("+ 新建会话")
+            arrayOf("+ Buat percakapan baru")
         } else {
-            sessionList.map { it.second }.toTypedArray() + arrayOf("+ 新建会话")
+            sessionList.map { it.second }.toTypedArray() + arrayOf("+ Buat percakapan baru")
         }
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("终端会话 (${sessionList.size})")
+            .setTitle("Sesi Terminal (${sessionList.size})")
             .setItems(items) { _, which ->
                 if (which == items.size - 1) {
                     // 新建会话
@@ -485,7 +485,7 @@ class TerminalActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("关闭", null)
+            .setNegativeButton("Tutup", null)
             .show()
     }
 
@@ -496,7 +496,7 @@ class TerminalActivity : AppCompatActivity() {
         // 清空终端显示
         terminalView.screen.resetScreen()
         terminalView.setText("")
-        statusText.text = "启动中…"
+        statusText.text = "Sedang memulai..."
         startPtyShell(statusText)
     }
 
@@ -507,17 +507,17 @@ class TerminalActivity : AppCompatActivity() {
         terminalView.setText("")
 
         if (TerminalSession.switchTo(sessionId)) {
-            statusText.text = "会话 $sessionId"
+            statusText.text = "Sesi $sessionId"
             val replay = TerminalSession.reconnect(
                 onOutput = { bytes, len ->
                     terminalView.appendOutput(bytes, len)
                 },
                 onExit = { code ->
                     handler.post {
-                        val msg = "\n[进程退出，code=$code]\n"
+                        val msg = "\n[Proses keluar, code=$code]\n"
                         terminalView.appendOutput(msg.toByteArray(), msg.toByteArray().size)
-                        Toast.makeText(this, "Shell 已退出", Toast.LENGTH_SHORT).show()
-                        statusText.text = "已退出"
+                        Toast.makeText(this, "Shell telah keluar", Toast.LENGTH_SHORT).show()
+                        statusText.text = "Sudah keluar"
                     }
                 }
             )
@@ -531,14 +531,14 @@ class TerminalActivity : AppCompatActivity() {
     /** 退出终端对话框 */
     private fun showExitDialog() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("退出终端")
-            .setMessage("退出终端页面（会话保持后台运行）还是终止当前会话？")
-            .setPositiveButton("仅退出页面") { _, _ ->
+            .setTitle("Keluar dari terminal")
+            .setMessage("Keluar dari halaman terminal (sesi tetap berjalan di latar belakang) atau akhiri sesi saat ini?")
+            .setPositiveButton("Hanya keluar dari halaman") { _, _ ->
                 finish()
             }
-            .setNegativeButton("终止会话") { _, _ ->
+            .setNegativeButton("Akhiri sesi") { _, _ ->
                 TerminalSession.killSession()
-                Toast.makeText(this, "会话已终止", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Sesi telah diakhiri", Toast.LENGTH_SHORT).show()
                 // 如果还有其他会话，切换过去；否则关闭页面
                 if (TerminalSession.isRunning()) {
                     statusTextRef?.let { switchToSession(TerminalSession.activeSessionId, it) }
@@ -546,7 +546,7 @@ class TerminalActivity : AppCompatActivity() {
                     finish()
                 }
             }
-            .setNeutralButton("取消", null)
+            .setNeutralButton("Batal", null)
             .show()
     }
 

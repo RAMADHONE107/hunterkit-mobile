@@ -23,7 +23,7 @@ import android.widget.Toast
  * 交互流程：
  * 1. 用户从屏幕左边缘（[edgeWidth] 内）按下
  * 2. 向右滑动超过 16dp 且横向位移 > 纵向时，开始拦截手势
- * 3. 滑动过程中显示跟随手指的"← 退出"指示器，透明度随距离增加（0.3 → 1.0）
+ * 3. 滑动过程中显示跟随手指的"← Keluar"指示器，透明度随距离增加（0.3 → 1.0）
  * 4. 松手时滑动距离超过 [dragThreshold] 则退出 Activity，否则回弹隐藏指示器
  *
  * 优势：界面完全干净，无常驻按钮；手势符合直觉（类似 iOS 边缘滑动返回）。
@@ -60,7 +60,7 @@ class SwipeExitFrameLayout @JvmOverloads constructor(
 
     // 跟随手指的滑动指示器
     private val hintView = TextView(context).apply {
-        text = "←  退出"
+        text = "←  Keluar"
         setTextColor(Color.WHITE)
         textSize = 13f
         gravity = Gravity.CENTER

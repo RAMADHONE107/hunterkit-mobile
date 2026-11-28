@@ -34,7 +34,7 @@ import org.json.JSONObject
  * back exits the activity.
  *
  * Additionally, a left-edge swipe-right gesture provides an elegant
- * way to exit: swipe from the left edge shows a "← 退出" hint that
+ * way to exit: swipe from the left edge shows a "← Keluar" hint that
  * follows the finger; release past the threshold to exit.
  *
  * The WebView is configured for a full web-app experience:
@@ -72,7 +72,7 @@ class ChatActivity : AppCompatActivity() {
         createNotificationChannel()
 
         // 使用自定义 FrameLayout 容器，支持左边缘滑动手势退出 WebUI。
-        // 从屏幕左边缘向右滑动，显示跟随手指的"← 退出"指示器，
+        // 从屏幕左边缘向右滑动，显示跟随手指的"← Keluar"指示器，
         // 滑动超过阈值松手即退出，未超过则回弹隐藏。界面无常驻按钮。
         val container = SwipeExitFrameLayout(this)
 
@@ -156,7 +156,7 @@ class ChatActivity : AppCompatActivity() {
         setContentView(container)
 
         // 首次进入提示边缘滑动退出手势
-        container.setSwipeHint(PREF_SWIPE_HINT_SHOWN, "从屏幕左边缘向右滑动可退出 WebUI")
+        container.setSwipeHint(PREF_SWIPE_HINT_SHOWN, "Geser dari tepi kiri layar ke kanan untuk keluar dari WebUI")
 
         Log.i(TAG, "Loading $baseUrl in WebView")
         webView.loadUrl(targetUrl ?: baseUrl)
@@ -179,10 +179,10 @@ class ChatActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIF_CHANNEL_ID,
-                "Hermes WebUI 通知",
+                "Notifikasi Hermes WebUI",
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "来自 hermes-web-ui 的通知"
+                description = "Pemberitahuan dari hermes-web-ui"
                 enableVibration(true)
             }
             val manager = getSystemService(NotificationManager::class.java)
@@ -195,7 +195,7 @@ class ChatActivity : AppCompatActivity() {
      * to our AndroidNotifications Java interface.
      *
      * Android WebView does NOT support window.Notification natively,
-     * so hermes-web-ui shows "当前浏览器不支持通知". This polyfill
+     * so hermes-web-ui shows "Browser saat ini tidak mendukung notifikasi". This polyfill
      * overrides window.Notification so the web app thinks the browser
      * supports notifications, and actual notifications are displayed
      * via Android's NotificationManager.

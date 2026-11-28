@@ -143,7 +143,7 @@ class ModelManagementActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         }
         val titleText = TextView(this).apply {
-            text = "模型管理"
+            text = "Kelola Model"
             setTextColor(colorTitle)
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
@@ -226,7 +226,7 @@ class ModelManagementActivity : AppCompatActivity() {
                 (40 * density).toInt(), (40 * density).toInt()
             )
             addView(TextView(this@ModelManagementActivity).apply {
-                text = "加载失败"
+                text = "Gagal memuat"
                 setTextColor(colorTitle)
                 textSize = 16f
                 typeface = Typeface.DEFAULT_BOLD
@@ -243,7 +243,7 @@ class ModelManagementActivity : AppCompatActivity() {
             }
             addView(errorText)
             addView(TextView(this@ModelManagementActivity).apply {
-                text = "重试"
+                text = "Coba Lagi"
                 setTextColor(colorAccent)
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
@@ -271,11 +271,11 @@ class ModelManagementActivity : AppCompatActivity() {
         contentContainer.addView(makeAddProviderButton())
 
         // section 标题
-        contentContainer.addView(makeSectionLabel("已配置的 Provider（${groups.size}）"))
+        contentContainer.addView(makeSectionLabel("Provider yang sudah dikonfigurasi (${groups.size})"))
 
         if (groups.isEmpty()) {
             contentContainer.addView(TextView(this).apply {
-                text = "暂无已配置的 Provider\n点击上方按钮添加"
+                text = "Belum ada Provider\n yang dikonfigurasi. Ketuk tombol di atas untuk menambahkan."
                 setTextColor(colorDim)
                 textSize = 13f
                 gravity = Gravity.CENTER
@@ -335,13 +335,13 @@ class ModelManagementActivity : AppCompatActivity() {
                 ).apply { marginStart = (16 * density).toInt() }
             }
             textCol.addView(TextView(this@ModelManagementActivity).apply {
-                text = "添加 Provider"
+                text = "Tambahkan Provider"
                 setTextColor(colorTitle)
                 textSize = 15f
                 typeface = Typeface.DEFAULT_BOLD
             })
             textCol.addView(TextView(this@ModelManagementActivity).apply {
-                text = "添加自定义模型提供商"
+                text = "Tambahkan penyedia model kustom"
                 setTextColor(colorSubtitle)
                 textSize = 12f
                 layoutParams = LinearLayout.LayoutParams(
@@ -357,7 +357,7 @@ class ModelManagementActivity : AppCompatActivity() {
     private fun makeProviderCard(group: ProviderGroup): LinearLayout {
         val isDefaultProvider =
             defaultProvider.isNotEmpty() && group.provider == defaultProvider
-        val displayName = group.label.ifEmpty { group.provider.ifEmpty { "未命名 Provider" } }
+        val displayName = group.label.ifEmpty { group.provider.ifEmpty { "Provider tanpa nama" } }
 
         // API Key 状态（仅当 provider 关联了环境变量时）
         val apiKeyEnv = group.raw.optString("api_key_env", "")
@@ -423,12 +423,12 @@ class ModelManagementActivity : AppCompatActivity() {
                 )
             })
             if (isDefaultProvider) {
-                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "默认", badgeDefault.second, badgeDefault.first))
+                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "Default", badgeDefault.second, badgeDefault.first))
             }
             if (group.builtin) {
-                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "内置", badgeBuiltin.second, badgeBuiltin.first))
+                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "Built-in", badgeBuiltin.second, badgeBuiltin.first))
             } else {
-                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "自定义", badgeCustom.second, badgeCustom.first))
+                row1.addView(UiUtils.makeBadge(this@ModelManagementActivity, "Kustomisasi", badgeCustom.second, badgeCustom.first))
             }
             textCol.addView(row1)
 
@@ -451,7 +451,7 @@ class ModelManagementActivity : AppCompatActivity() {
             // API Key 状态行：已设置（绿）/ 未设置（橙）
             if (hasApiKeyEnv) {
                 textCol.addView(TextView(this@ModelManagementActivity).apply {
-                    text = if (isKeySet) "● API Key 已设置" else "○ 未设置 API Key"
+                    text = if (isKeySet) "● Kunci API sudah diatur" else "○ Kunci API belum diatur"
                     setTextColor(if (isKeySet) UiUtils.SUCCESS else UiUtils.WARNING)
                     textSize = 11f
                     maxLines = 1
@@ -465,7 +465,7 @@ class ModelManagementActivity : AppCompatActivity() {
             // 第三行：当前默认模型（青色，仅默认 provider 显示）
             if (isDefaultProvider && defaultModel.isNotEmpty()) {
                 textCol.addView(TextView(this@ModelManagementActivity).apply {
-                    text = "当前默认：$defaultModel"
+                    text = "Default saat ini: $defaultModel"
                     setTextColor(colorCyan)
                     textSize = 12f
                     maxLines = 1
@@ -488,7 +488,7 @@ class ModelManagementActivity : AppCompatActivity() {
                 ).apply { marginStart = (10 * density).toInt() }
             }
             rightCol.addView(TextView(this@ModelManagementActivity).apply {
-                text = "${group.models.size} 个模型"
+                text = "${group.models.size} model"
                 setTextColor(colorSubtitle)
                 textSize = 11f
                 gravity = Gravity.CENTER
@@ -513,7 +513,7 @@ class ModelManagementActivity : AppCompatActivity() {
                 if (group.builtin) {
                     Toast.makeText(
                         this@ModelManagementActivity,
-                        "内置 Provider 不可删除",
+                        "Provider bawaan tidak dapat dihapus",
                         Toast.LENGTH_SHORT
                     ).show()
                 } else {
@@ -577,17 +577,17 @@ class ModelManagementActivity : AppCompatActivity() {
         isKeySet: Boolean,
     ) {
         if (group.models.isEmpty() && !hasApiKeyEnv) {
-            Toast.makeText(this, "该 Provider 暂无可用模型", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Provider ini saat ini tidak memiliki model yang tersedia", Toast.LENGTH_SHORT).show()
             return
         }
 
         val builder = MaterialAlertDialogBuilder(this)
             .setTitle(group.label)
-            .setNegativeButton("关闭", null)
+            .setNegativeButton("Tutup", null)
 
         // 顶部展示 API Key 状态
         if (hasApiKeyEnv) {
-            val status = if (isKeySet) "已设置" else "未设置"
+            val status = if (isKeySet) "Sudah diatur" else "Belum diatur"
             builder.setMessage("$apiKeyLabel：$status")
         }
 
@@ -607,7 +607,7 @@ class ModelManagementActivity : AppCompatActivity() {
 
         // API Key 编辑入口
         if (hasApiKeyEnv) {
-            val btnText = if (isKeySet) "更换 API Key" else "设置 API Key"
+            val btnText = if (isKeySet) "Ganti Kunci API" else "Atur Kunci API"
             builder.setNeutralButton(btnText) { _, _ ->
                 showApiKeyEditDialog(apiKeyEnv, apiKeyLabel)
             }
@@ -619,7 +619,7 @@ class ModelManagementActivity : AppCompatActivity() {
     /** 设置 / 更换某个环境变量对应的 API Key（写入 .env）。 */
     private fun showApiKeyEditDialog(apiKeyEnv: String, apiKeyLabel: String) {
         val et = EditText(this).apply {
-            hint = "输入 $apiKeyLabel"
+            hint = "Masukkan $apiKeyLabel"
             setTextColor(colorTitle)
             setHintTextColor(colorDim)
             textSize = 14f
@@ -644,15 +644,15 @@ class ModelManagementActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(apiKeyLabel)
             .setView(container)
-            .setPositiveButton("保存") { _, _ ->
+            .setPositiveButton("Simpan") { _, _ ->
                 val value = et.text.toString().trim()
                 if (value.isEmpty()) {
-                    Toast.makeText(this, "API Key 不能为空", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "API Key tidak boleh kosong", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 setApiKey(apiKeyEnv, value)
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -667,28 +667,28 @@ class ModelManagementActivity : AppCompatActivity() {
             )
         }
 
-        val nameEt = addFormField(form, "Provider 名称", "如 OpenAI Compatible", false, false)
+        val nameEt = addFormField(form, "Nama Penyedia", "Misalnya, Kompatibel dengan OpenAI", false, false)
         val baseUrlEt = addFormField(form, "Base URL", "https://api.example.com/v1", false, true)
         val apiKeyEt = addFormField(form, "API Key", "sk-...", true, true)
-        val modelEt = addFormField(form, "默认模型", "如 gpt-4o", false, false)
+        val modelEt = addFormField(form, "Model default", "Misalnya gpt-4o", false, false)
 
         scroll.addView(form)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("添加 Provider")
+            .setTitle("Tambahkan Provider")
             .setView(scroll)
-            .setPositiveButton("添加") { _, _ ->
+            .setPositiveButton("Tambahkan") { _, _ ->
                 val name = nameEt.text.toString().trim()
                 val baseUrl = baseUrlEt.text.toString().trim()
                 val apiKey = apiKeyEt.text.toString().trim()
                 val model = modelEt.text.toString().trim()
                 if (name.isEmpty() || baseUrl.isEmpty()) {
-                    Toast.makeText(this, "名称和 Base URL 不能为空", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Nama dan URL Dasar tidak boleh kosong", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 addProvider(name, baseUrl, apiKey, model)
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -736,12 +736,12 @@ class ModelManagementActivity : AppCompatActivity() {
     /** 长按自定义 Provider：删除确认对话框。 */
     private fun showDeleteConfirmDialog(group: ProviderGroup) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("删除 Provider")
-            .setMessage("确定要删除「${group.label}」吗？\n此操作不可撤销。")
-            .setPositiveButton("删除") { _, _ ->
+            .setTitle("Hapus Penyedia")
+            .setMessage("Yakin ingin menghapus「${group.label}」? \n Tindakan ini tidak dapat dibatalkan.")
+            .setPositiveButton("Hapus") { _, _ ->
                 deleteProvider(group.provider)
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -786,7 +786,7 @@ class ModelManagementActivity : AppCompatActivity() {
             try {
                 if (!configManager.isConfigAvailable()) {
                     handler.post {
-                        showError("未找到 Hermes 配置目录\n请先安装并初始化 Hermes Agent")
+                        showError("Direktori konfigurasi Hermes tidak ditemukan. \n Silakan instal dan inisialisasi Hermes Agent terlebih dahulu.")
                     }
                     return@Thread
                 }
@@ -840,31 +840,31 @@ class ModelManagementActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "loadModels failed", e)
-                handler.post { showError(e.message ?: "未知错误") }
+                handler.post { showError(e.message ?: "Kesalahan tidak diketahui") }
             }
         }.start()
     }
 
     /** 设置默认模型 / provider（写入 config.yaml）。 */
     private fun setDefaultModel(model: String, provider: String) {
-        val dialog = showProgressDialog("正在设置默认模型…")
+        val dialog = showProgressDialog("Sedang menyiapkan model default…")
         Thread {
             try {
                 val ok = configManager.setDefaultModel(provider, model)
                 handler.post {
                     dialog.dismiss()
                     if (ok) {
-                        Toast.makeText(this, "已设为默认模型", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Sudah diatur sebagai model default", Toast.LENGTH_SHORT).show()
                         refreshModels()
                     } else {
-                        Toast.makeText(this, "设置失败", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal mengatur", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "setDefaultModel failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "设置失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal mengatur: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -875,7 +875,7 @@ class ModelManagementActivity : AppCompatActivity() {
      * API Key 环境变量名由 provider 名称派生（大写 + 非字母数字转下划线 + _API_KEY）。
      */
     private fun addProvider(name: String, baseUrl: String, apiKey: String, model: String) {
-        val dialog = showProgressDialog("正在添加 Provider…")
+        val dialog = showProgressDialog("Sedang menambahkan Provider…")
         Thread {
             try {
                 val apiKeyEnv = (name.uppercase()
@@ -894,17 +894,17 @@ class ModelManagementActivity : AppCompatActivity() {
                 handler.post {
                     dialog.dismiss()
                     if (ok) {
-                        Toast.makeText(this, "Provider 已添加", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Provider telah ditambahkan", Toast.LENGTH_SHORT).show()
                         refreshModels()
                     } else {
-                        Toast.makeText(this, "添加失败", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal menambahkan", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "addProvider failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "添加失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menambahkan: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -912,24 +912,24 @@ class ModelManagementActivity : AppCompatActivity() {
 
     /** 删除自定义 provider（从 config.yaml 移除）。 */
     private fun deleteProvider(name: String) {
-        val dialog = showProgressDialog("正在删除 Provider…")
+        val dialog = showProgressDialog("Sedang menghapus Penyedia…")
         Thread {
             try {
                 val ok = configManager.removeCustomProvider(name)
                 handler.post {
                     dialog.dismiss()
                     if (ok) {
-                        Toast.makeText(this, "Provider 已删除", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Provider telah dihapus", Toast.LENGTH_SHORT).show()
                         refreshModels()
                     } else {
-                        Toast.makeText(this, "删除失败", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal menghapus", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "deleteProvider failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "删除失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menghapus: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -937,24 +937,24 @@ class ModelManagementActivity : AppCompatActivity() {
 
     /** 保存 / 更新 API Key（写入 .env）。 */
     private fun setApiKey(apiKeyEnv: String, value: String) {
-        val dialog = showProgressDialog("正在保存 API Key…")
+        val dialog = showProgressDialog("Sedang menyimpan Kunci API…")
         Thread {
             try {
                 val ok = configManager.setApiKey(apiKeyEnv, value)
                 handler.post {
                     dialog.dismiss()
                     if (ok) {
-                        Toast.makeText(this, "API Key 已保存", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Kunci API telah disimpan", Toast.LENGTH_SHORT).show()
                         refreshModels()
                     } else {
-                        Toast.makeText(this, "保存失败", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Gagal menyimpan", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "setApiKey failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "保存失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menyimpan: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

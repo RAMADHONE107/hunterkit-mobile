@@ -176,7 +176,7 @@ class SessionHistoryActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         }
         val titleText = TextView(this).apply {
-            text = "会话历史"
+            text = "Riwayat percakapan"
             setTextColor(colorTitle)
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
@@ -266,7 +266,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                 (40 * density).toInt(), (40 * density).toInt()
             )
             addView(TextView(this@SessionHistoryActivity).apply {
-                text = "加载失败"
+                text = "Gagal memuat"
                 setTextColor(colorTitle)
                 textSize = 16f
                 typeface = Typeface.DEFAULT_BOLD
@@ -283,7 +283,7 @@ class SessionHistoryActivity : AppCompatActivity() {
             }
             addView(errorText)
             addView(TextView(this@SessionHistoryActivity).apply {
-                text = "重试"
+                text = "Coba Lagi"
                 setTextColor(colorAccent)
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
@@ -303,7 +303,7 @@ class SessionHistoryActivity : AppCompatActivity() {
         }
     }
 
-    /** 空状态视图：居中提示"暂无会话历史"。 */
+    /** 空状态视图：居中提示"Belum ada riwayat percakapan"。 */
     private fun makeEmptyView(): View {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -324,7 +324,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                 ).apply { bottomMargin = (16 * density).toInt() }
             })
             addView(TextView(this@SessionHistoryActivity).apply {
-                text = "暂无会话历史"
+                text = "Belum ada riwayat percakapan"
                 setTextColor(colorSubtitle)
                 textSize = 15f
                 gravity = Gravity.CENTER
@@ -342,7 +342,7 @@ class SessionHistoryActivity : AppCompatActivity() {
         }
 
         // section 标题
-        contentContainer.addView(makeSectionLabel("会话列表（${sessions.size}）"))
+        contentContainer.addView(makeSectionLabel("Daftar percakapan (${sessions.size})"))
 
         for (session in sessions) {
             contentContainer.addView(makeSessionCard(session))
@@ -391,7 +391,7 @@ class SessionHistoryActivity : AppCompatActivity() {
 
             // 第一行：标题
             textCol.addView(TextView(this@SessionHistoryActivity).apply {
-                text = session.title.ifEmpty { "（未命名会话）" }
+                text = session.title.ifEmpty { "(Sesi tanpa nama)" }
                 setTextColor(colorTitle)
                 textSize = 15f
                 typeface = Typeface.DEFAULT_BOLD
@@ -414,7 +414,7 @@ class SessionHistoryActivity : AppCompatActivity() {
 
             // 第三行：消息数 + 模型
             val metaText = buildString {
-                append("${session.messageCount} 条消息")
+                append("${session.messageCount} pesan")
                 if (session.model.isNotEmpty()) {
                     append(" · ${session.model}")
                 } else if (session.provider.isNotEmpty()) {
@@ -501,7 +501,7 @@ class SessionHistoryActivity : AppCompatActivity() {
 
     /** 点击会话卡片：加载消息并弹出消息详情对话框。 */
     private fun showMessagesDialog(session: Session) {
-        val progressDialog = showProgressDialog("加载消息中…")
+        val progressDialog = showProgressDialog("Memuat pesan…")
         Thread {
             var db: SQLiteDatabase? = null
             try {
@@ -511,7 +511,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                         progressDialog.dismiss()
                         Toast.makeText(
                             this,
-                            "数据库不存在（Hermes 可能未安装或尚未产生会话）",
+                            "Basis data tidak ada (Hermes mungkin belum diinstal atau belum ada sesi)",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -522,17 +522,17 @@ class SessionHistoryActivity : AppCompatActivity() {
                 val tables = listTables(db)
                 val sessionInfo = discoverSessionTable(db, tables)
                 val messageInfo = discoverMessageTable(db, tables, sessionInfo)
-                    ?: throw IllegalStateException("未找到消息表（messages/chat_messages 等）")
+                    ?: throw IllegalStateException("Tabel pesan tidak ditemukan (messages/chat_messages, dll.)")
                 val fk = messageInfo.colSessionFk
                     ?: throw IllegalStateException(
-                        "消息表 '${messageInfo.name}' 缺少会话外键列"
+                        "Tabel pesan '${messageInfo.name}' tidak memiliki kolom kunci asing percakapan"
                     )
 
                 val messages = queryMessages(db, messageInfo, fk, session.id)
                 handler.post {
                     progressDialog.dismiss()
                     if (messages.isEmpty()) {
-                        Toast.makeText(this, "该会话暂无消息", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Belum ada pesan dalam sesi ini", Toast.LENGTH_SHORT).show()
                     } else {
                         showMessageListDialog(session, messages)
                     }
@@ -541,7 +541,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                 Log.e(TAG, "loadMessages failed", e)
                 handler.post {
                     progressDialog.dismiss()
-                    Toast.makeText(this, "加载消息失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal memuat pesan: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             } finally {
                 db?.close()
@@ -553,9 +553,9 @@ class SessionHistoryActivity : AppCompatActivity() {
     private fun showMessageListDialog(session: Session, messages: List<Message>) {
         val messagesView = makeMessagesView(messages)
         MaterialAlertDialogBuilder(this)
-            .setTitle(session.title.ifEmpty { "会话消息" })
+            .setTitle(session.title.ifEmpty { "Pesan percakapan" })
             .setView(messagesView)
-            .setNegativeButton("关闭", null)
+            .setNegativeButton("Tutup", null)
             .setCancelable(true)
             .show()
     }
@@ -592,9 +592,9 @@ class SessionHistoryActivity : AppCompatActivity() {
         val isUser = msg.role == "user"
         val roleColor = if (isUser) colorAccent else colorCyan
         val roleLabel = when (msg.role) {
-            "user" -> "用户"
-            "assistant" -> "助手"
-            "system" -> "系统"
+            "user" -> "Pengguna"
+            "assistant" -> "Asisten"
+            "system" -> "Sistem"
             else -> msg.role
         }
 
@@ -647,7 +647,7 @@ class SessionHistoryActivity : AppCompatActivity() {
 
             // 消息内容
             addView(TextView(this@SessionHistoryActivity).apply {
-                text = msg.content.ifEmpty { "（空消息）" }
+                text = msg.content.ifEmpty { "(Pesan kosong)" }
                 setTextColor(colorTitle)
                 textSize = 13f
                 lineHeight = (20 * density).toInt()
@@ -701,7 +701,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                 val dbFile = stateDbFile()
                 if (!dbFile.exists()) {
                     handler.post {
-                        showError("数据库不存在（Hermes 可能未安装或尚未产生会话）")
+                        showError("Basis data tidak ada (Hermes mungkin belum diinstal atau belum ada sesi)")
                     }
                     return@Thread
                 }
@@ -709,7 +709,7 @@ class SessionHistoryActivity : AppCompatActivity() {
 
                 val tables = listTables(db)
                 if (tables.isEmpty()) {
-                    handler.post { showError("数据库中未找到任何数据表") }
+                    handler.post { showError("Tidak ada tabel data yang ditemukan di basis data") }
                     return@Thread
                 }
 
@@ -726,7 +726,7 @@ class SessionHistoryActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "loadSessions failed", e)
-                handler.post { showError(e.message ?: "未知错误") }
+                handler.post { showError(e.message ?: "Kesalahan tidak diketahui") }
             } finally {
                 db?.close()
             }
@@ -890,10 +890,10 @@ class SessionHistoryActivity : AppCompatActivity() {
     ): SessionTableInfo {
         val name = pickSessionTable(tables)
             ?: throw IllegalStateException(
-                "未找到会话表（sessions/conversation/thread/chat）"
+                "Tabel percakapan tidak ditemukan (sessions/conversation/thread/chat)"
             )
         val cols = getColumnInfo(db, name)
-        if (cols.isEmpty()) throw IllegalStateException("会话表 '$name' 无可读列")
+        if (cols.isEmpty()) throw IllegalStateException("Tabel sesi '$name' tidak memiliki kolom yang dapat dibaca")
         return SessionTableInfo(
             name = name,
             colId = findIdColumn(cols),
@@ -1022,7 +1022,7 @@ class SessionHistoryActivity : AppCompatActivity() {
     ): ArrayList<Session> {
         val parsed = ArrayList<Session>()
         val idCol = s.colId
-            ?: throw IllegalStateException("会话表 '${s.name}' 缺少 id/主键列")
+            ?: throw IllegalStateException("Tabel sesi '${s.name}' tidak memiliki kolom id/kunci utama")
 
         val sql: String = when {
             // 自带消息数列

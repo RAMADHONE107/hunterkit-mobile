@@ -109,12 +109,12 @@ class CronJobsActivity : AppCompatActivity() {
 
     // ── cron 常用模板 ────────────────────────────────────────────────────
     private val cronTemplates = listOf(
-        "每分钟" to "* * * * *",
-        "每小时" to "0 * * * *",
-        "每天 0点" to "0 0 * * *",
-        "每天 9点" to "0 9 * * *",
-        "每周一" to "0 9 * * 1",
-        "每月1号" to "0 9 1 * *",
+        "Setiap menit" to "* * * * *",
+        "Setiap jam" to "0 * * * *",
+        "Setiap hari pukul 00.00" to "0 0 * * *",
+        "Setiap hari pukul 09.00" to "0 9 * * *",
+        "Setiap hari Senin" to "0 9 * * 1",
+        "Tanggal 1 setiap bulan" to "0 9 1 * *",
     )
 
     @Override
@@ -158,7 +158,7 @@ class CronJobsActivity : AppCompatActivity() {
             setOnClickListener { finish() }
         }
         val titleText = TextView(this).apply {
-            text = "定时任务"
+            text = "Tugas terjadwal"
             setTextColor(colorTitle)
             textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
@@ -241,7 +241,7 @@ class CronJobsActivity : AppCompatActivity() {
                 (40 * density).toInt(), (40 * density).toInt()
             )
             addView(TextView(this@CronJobsActivity).apply {
-                text = "加载失败"
+                text = "Gagal memuat"
                 setTextColor(colorTitle)
                 textSize = 16f
                 typeface = Typeface.DEFAULT_BOLD
@@ -258,7 +258,7 @@ class CronJobsActivity : AppCompatActivity() {
             }
             addView(errorText)
             addView(TextView(this@CronJobsActivity).apply {
-                text = "重试"
+                text = "Coba Lagi"
                 setTextColor(colorAccent)
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
@@ -286,7 +286,7 @@ class CronJobsActivity : AppCompatActivity() {
         contentContainer.addView(makeCreateJobButton())
 
         // section 标题
-        contentContainer.addView(makeSectionLabel("定时任务（${jobs.size}）"))
+        contentContainer.addView(makeSectionLabel("Tugas terjadwal (${jobs.size})"))
 
         if (jobs.isEmpty()) {
             contentContainer.addView(makeEmptyStateView())
@@ -318,7 +318,7 @@ class CronJobsActivity : AppCompatActivity() {
                 ).apply { bottomMargin = (16 * density).toInt() }
             })
             addView(TextView(this@CronJobsActivity).apply {
-                text = "暂无定时任务"
+                text = "Belum ada tugas terjadwal"
                 setTextColor(colorSubtitle)
                 textSize = 15f
                 gravity = Gravity.CENTER
@@ -373,13 +373,13 @@ class CronJobsActivity : AppCompatActivity() {
                 ).apply { marginStart = (16 * density).toInt() }
             }
             textCol.addView(TextView(this@CronJobsActivity).apply {
-                text = "创建任务"
+                text = "Buat tugas"
                 setTextColor(colorTitle)
                 textSize = 15f
                 typeface = Typeface.DEFAULT_BOLD
             })
             textCol.addView(TextView(this@CronJobsActivity).apply {
-                text = "添加一个新的定时任务"
+                text = "Tambahkan tugas terjadwal baru"
                 setTextColor(colorSubtitle)
                 textSize = 12f
                 layoutParams = LinearLayout.LayoutParams(
@@ -439,7 +439,7 @@ class CronJobsActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
             row1.addView(TextView(this@CronJobsActivity).apply {
-                text = job.name.ifEmpty { "（未命名任务）" }
+                text = job.name.ifEmpty { "(Tugas tanpa nama)" }
                 setTextColor(colorTitle)
                 textSize = 15f
                 typeface = Typeface.DEFAULT_BOLD
@@ -470,9 +470,9 @@ class CronJobsActivity : AppCompatActivity() {
 
             // 第三行：下次运行时间
             val nextLabel = if (job.enabled) {
-                "下次运行：${formatTime(job.nextRun)}"
+                "Jadwal berikutnya: ${formatTime(job.nextRun)}"
             } else {
-                "已暂停"
+                "Sudah dijeda"
             }
             textCol.addView(TextView(this@CronJobsActivity).apply {
                 text = nextLabel
@@ -514,13 +514,13 @@ class CronJobsActivity : AppCompatActivity() {
         val status = job.status.lowercase()
         return when {
             status == "failed" || status == "error" ->
-                Triple("失败", badgeError.first, badgeError.second)
+                Triple("Gagal", badgeError.first, badgeError.second)
             status == "running" ->
-                Triple("运行中", badgeRunning.first, badgeRunning.second)
+                Triple("Sedang berjalan", badgeRunning.first, badgeRunning.second)
             !job.enabled ->
-                Triple("暂停", badgePaused.first, badgePaused.second)
+                Triple("Jeda", badgePaused.first, badgePaused.second)
             else ->
-                Triple("启用", badgeEnabled.first, badgeEnabled.second)
+                Triple("Aktifkan", badgeEnabled.first, badgeEnabled.second)
         }
     }
 
@@ -584,11 +584,11 @@ class CronJobsActivity : AppCompatActivity() {
 
     /** 点击任务卡片：弹出操作对话框。 */
     private fun showJobActionsDialog(job: Job) {
-        val pauseResumeLabel = if (job.enabled) "暂停" else "恢复"
-        val items = arrayOf("立即执行", pauseResumeLabel, "删除")
+        val pauseResumeLabel = if (job.enabled) "Jeda" else "Pulihkan"
+        val items = arrayOf("Jalankan sekarang", pauseResumeLabel, "Hapus")
 
         MaterialAlertDialogBuilder(this)
-            .setTitle(job.name.ifEmpty { "定时任务" })
+            .setTitle(job.name.ifEmpty { "Tugas terjadwal" })
             .setItems(items) { dialog, which ->
                 dialog.dismiss()
                 when (which) {
@@ -597,17 +597,17 @@ class CronJobsActivity : AppCompatActivity() {
                     2 -> confirmDeleteJob(job)
                 }
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
     /** 删除确认对话框（红色强调）。 */
     private fun confirmDeleteJob(job: Job) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("删除任务")
-            .setMessage("确定要删除「${job.name}」吗？\n此操作不可撤销。")
-            .setPositiveButton("删除") { _, _ -> deleteJob(job) }
-            .setNegativeButton("取消", null)
+            .setTitle("Hapus tugas")
+            .setMessage("Yakin ingin menghapus「${job.name}」? \n Tindakan ini tidak dapat dibatalkan.")
+            .setPositiveButton("Hapus") { _, _ -> deleteJob(job) }
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -622,26 +622,26 @@ class CronJobsActivity : AppCompatActivity() {
             )
         }
 
-        val nameEt = addFormField(form, "任务名称", "如 每日报告", false, false)
-        val cronEt = addCronField(form, "cron 表达式", "0 9 * * *", false)
-        val promptEt = addFormField(form, "任务提示词", "执行每日报告", true, false)
+        val nameEt = addFormField(form, "Nama tugas", "Misalnya Laporan Harian", false, false)
+        val cronEt = addCronField(form, "Ekspresi cron", "0 9 * * *", false)
+        val promptEt = addFormField(form, "Prompt tugas", "Jalankan laporan harian", true, false)
 
         scroll.addView(form)
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("创建任务")
+            .setTitle("Buat tugas")
             .setView(scroll)
-            .setPositiveButton("创建") { _, _ ->
+            .setPositiveButton("Buat") { _, _ ->
                 val name = nameEt.text.toString().trim()
                 val schedule = cronEt.text.toString().trim()
                 val prompt = promptEt.text.toString().trim()
                 if (name.isEmpty() || schedule.isEmpty()) {
-                    Toast.makeText(this, "任务名称和 cron 表达式不能为空", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Nama tugas dan ekspresi cron tidak boleh kosong", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
                 createJob(name, schedule, prompt)
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -726,7 +726,7 @@ class CronJobsActivity : AppCompatActivity() {
 
         // 常用模板提示标签
         container.addView(TextView(this).apply {
-            text = "常用模板（点击填入）"
+            text = "Templat umum (klik untuk mengisi)"
             setTextColor(colorDim)
             textSize = 11f
             layoutParams = LinearLayout.LayoutParams(
@@ -843,7 +843,7 @@ class CronJobsActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "loadJobs failed", e)
-                handler.post { showError(e.message ?: "未知错误") }
+                handler.post { showError(e.message ?: "Kesalahan tidak diketahui") }
             }
         }.start()
     }
@@ -855,7 +855,7 @@ class CronJobsActivity : AppCompatActivity() {
 
     /** POST /api/hermes/jobs — 创建任务。 */
     private fun createJob(name: String, schedule: String, prompt: String) {
-        val dialog = showProgressDialog("正在创建任务…")
+        val dialog = showProgressDialog("Sedang membuat tugas…")
         Thread {
             try {
                 val body = JSONObject().apply {
@@ -866,14 +866,14 @@ class CronJobsActivity : AppCompatActivity() {
                 httpRequest("POST", "/api/hermes/jobs", body)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "任务已创建", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Tugas telah dibuat", Toast.LENGTH_SHORT).show()
                     refreshJobs()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "createJob failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "创建失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal membuat: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -881,7 +881,7 @@ class CronJobsActivity : AppCompatActivity() {
 
     /** POST /api/hermes/jobs/{id}/pause — 暂停/恢复任务。 */
     private fun pauseJob(job: Job) {
-        val dialog = showProgressDialog(if (job.enabled) "正在暂停…" else "正在恢复…")
+        val dialog = showProgressDialog(if (job.enabled) "Sedang dijeda…" else "Sedang memulihkan...")
         Thread {
             try {
                 httpRequest(
@@ -892,7 +892,7 @@ class CronJobsActivity : AppCompatActivity() {
                     dialog.dismiss()
                     Toast.makeText(
                         this,
-                        if (job.enabled) "已暂停" else "已恢复",
+                        if (job.enabled) "Sudah dijeda" else "Telah dipulihkan",
                         Toast.LENGTH_SHORT
                     ).show()
                     refreshJobs()
@@ -901,7 +901,7 @@ class CronJobsActivity : AppCompatActivity() {
                 Log.e(TAG, "pauseJob failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "操作失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Operasi gagal: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -909,7 +909,7 @@ class CronJobsActivity : AppCompatActivity() {
 
     /** POST /api/hermes/jobs/{id}/run — 立即执行任务。 */
     private fun runJob(job: Job) {
-        val dialog = showProgressDialog("正在触发执行…")
+        val dialog = showProgressDialog("Sedang memicu eksekusi…")
         Thread {
             try {
                 httpRequest(
@@ -918,14 +918,14 @@ class CronJobsActivity : AppCompatActivity() {
                 )
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "已触发执行", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Eksekusi telah dipicu", Toast.LENGTH_SHORT).show()
                     refreshJobs()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "runJob failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "执行失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Eksekusi gagal: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -933,7 +933,7 @@ class CronJobsActivity : AppCompatActivity() {
 
     /** DELETE /api/hermes/jobs/{id} — 删除任务。 */
     private fun deleteJob(job: Job) {
-        val dialog = showProgressDialog("正在删除任务…")
+        val dialog = showProgressDialog("Sedang menghapus tugas...")
         Thread {
             try {
                 httpRequest(
@@ -942,14 +942,14 @@ class CronJobsActivity : AppCompatActivity() {
                 )
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "任务已删除", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Tugas telah dihapus", Toast.LENGTH_SHORT).show()
                     refreshJobs()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "deleteJob failed", e)
                 handler.post {
                     dialog.dismiss()
-                    Toast.makeText(this, "删除失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menghapus: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

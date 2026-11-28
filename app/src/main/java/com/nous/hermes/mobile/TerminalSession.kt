@@ -57,7 +57,7 @@ object TerminalSession {
     /** 获取会话列表信息（用于 UI 显示） */
     fun getSessionList(): List<Pair<Int, String>> {
         return sessions.map { s ->
-            s.id to "会话 ${s.id}" + if (s.id == activeSessionId) " (当前)" else ""
+            s.id to "Sesi ${s.id}" + if (s.id == activeSessionId) "Saat ini" else ""
         }
     }
 

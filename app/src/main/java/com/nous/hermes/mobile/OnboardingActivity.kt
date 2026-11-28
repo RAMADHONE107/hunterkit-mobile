@@ -25,12 +25,12 @@ import kotlin.math.abs
  * ViewPager2 以避免额外的传递依赖）：
  *   1. 欢迎 — 图标 + 标题 + 描述
  *   2. 核心功能 — 功能列表
- *   3. 准备开始 — 安装提示 + 权限说明 + "开始安装" 按钮
+ *   3. 准备开始 — 安装提示 + 权限说明 + "Mulai instalasi" 按钮
  *
  * 交互：
  *   - 左右滑动切换页面（底部 3 个圆点指示器，当前页高亮 #818cf8）。
- *   - 最后一页"开始安装" → 写 onboarding_completed=true → setResult(RESULT_OK) + finish。
- *   - "跳过"按钮 → setResult(RESULT_OK) + finish。
+ *   - 最后一页"Mulai instalasi" → 写 onboarding_completed=true → setResult(RESULT_OK) + finish。
+ *   - "Lewati"按钮 → setResult(RESULT_OK) + finish。
  *   - 返回键 → setResult(RESULT_CANCELED) + finish（用户中途退出引导）。
  *
  * 结果码约定：
@@ -72,7 +72,7 @@ class OnboardingActivity : AppCompatActivity() {
             setBackgroundColor(0xFF020617.toInt())
         }
 
-        // --- 顶部栏：右上角"跳过" ---
+        // --- 顶部栏：右上角"Lewati" ---
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL or Gravity.END
@@ -82,7 +82,7 @@ class OnboardingActivity : AppCompatActivity() {
             )
         }
         val skipBtn = TextView(this).apply {
-            text = "跳过"
+            text = "Lewati"
             setTextColor(0xFF94a3b8.toInt())
             textSize = 14f
             setPadding(
@@ -156,10 +156,10 @@ class OnboardingActivity : AppCompatActivity() {
         }
         page.addView(icon)
 
-        page.addView(makeTitle("欢迎使用 Hermes Agent"))
+        page.addView(makeTitle("Selamat datang di Hermes Agent"))
 
         page.addView(makeDescription(
-            "在 Android 上运行完整的 AI Agent 环境。支持终端、聊天、模型管理。"
+            "Jalankan lingkungan AI Agent lengkap di Android. Mendukung terminal, obrolan, dan manajemen model."
         ))
         return page
     }
@@ -176,7 +176,7 @@ class OnboardingActivity : AppCompatActivity() {
             )
         }
 
-        page.addView(makeTitle("核心功能").apply {
+        page.addView(makeTitle("Fitur utama").apply {
             gravity = Gravity.CENTER
             layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
                 bottomMargin = (20 * density).toInt()
@@ -184,11 +184,11 @@ class OnboardingActivity : AppCompatActivity() {
         })
 
         val features = listOf(
-            "🖥️" to ("内置终端" to "完整的 ANSI 终端模拟器"),
-            "💬" to ("AI 聊天" to "通过 WebUI 界面对话"),
-            "⚙️" to ("模型管理" to "管理 Provider 和切换模型"),
-            "📦" to ("环境备份" to "一键备份/还原完整环境"),
-            "🔄" to ("自动更新" to "Hermes/WebUI/APK 一键更新"),
+            "🖥️" to ("Terminal bawaan" to "Emulator terminal ANSI lengkap"),
+            "💬" to ("Obrolan AI" to "Dialog melalui antarmuka WebUI"),
+            "⚙️" to ("Kelola Model" to "Kelola Provider dan ganti model"),
+            "📦" to ("Pencadangan lingkungan" to "Cadangkan/pulihkan seluruh lingkungan dengan satu klik"),
+            "🔄" to ("Pembaruan otomatis" to "Pembaruan satu klik Hermes/WebUI/APK"),
         )
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -252,14 +252,14 @@ class OnboardingActivity : AppCompatActivity() {
             )
         }
 
-        page.addView(makeTitle("准备开始"))
+        page.addView(makeTitle("Bersiap untuk memulai"))
 
         page.addView(makeDescription(
-            "安装过程需要约 10-15 分钟，需要约 1GB 存储空间。"
+            "Proses instalasi membutuhkan waktu sekitar 10-15 menit dan membutuhkan ruang penyimpanan sekitar 1 GB."
         ))
 
         page.addView(TextView(this).apply {
-            text = "需要存储权限和电池优化白名单以确保后台运行。"
+            text = "Diperlukan izin penyimpanan dan daftar putih pengoptimalan baterai untuk memastikan aplikasi berjalan di latar belakang."
             setTextColor(0xFF94a3b8.toInt())
             textSize = 12f
             gravity = Gravity.CENTER
@@ -273,9 +273,9 @@ class OnboardingActivity : AppCompatActivity() {
             }
         })
 
-        // "开始安装" 按钮
+        // "Mulai instalasi" 按钮
         val startBtn = TextView(this).apply {
-            text = "开始安装"
+            text = "Mulai instalasi"
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 16f
             typeface = Typeface.DEFAULT_BOLD

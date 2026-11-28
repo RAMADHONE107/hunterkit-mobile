@@ -16,6 +16,10 @@ Fork standalone APK dari [`YinGakki/hermes-mobile`](https://github.com/YinGakki/
   jadi artifact CI langsung bisa di-install (untuk produksi, set secret
   `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
   `SIGNING_KEY_PASSWORD`).
+- Seluruh string UI yang tadinya Bahasa China diterjemahkan ke Bahasa Indonesia
+  (`strings.xml`, layout, dan literal di activity).
+- Bottom navigation tidak lagi menyembunyikan tab Dasbor/Pengaturan sebelum
+  instalasi — ketiga tab selalu terlihat dan bisa ditekan.
 
 ## Build
 

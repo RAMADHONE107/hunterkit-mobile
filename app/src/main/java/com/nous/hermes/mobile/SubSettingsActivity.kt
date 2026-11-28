@@ -27,10 +27,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 
 /**
- * 设置二级页面 — 将设置页的"更新"和"维护"类按钮合并到此处展示。
+ * 设置二级页面 — 将设置页的"Perbarui"和"Pemeliharaan"类按钮合并到此处展示。
  *
  * 交互流程：
- * 1. MainActivity 设置页显示"更新管理"/"维护工具"两个入口卡片。
+ * 1. MainActivity 设置页显示"Manajemen pembaruan"/"Alat Pemeliharaan"两个入口卡片。
  * 2. 点击后启动本 Activity，传入 EXTRA_CATEGORY 指定显示哪类按钮。
  * 3. 用户点击具体操作后，setResult + finish 返回 MainActivity 执行。
  *
@@ -86,9 +86,9 @@ class SubSettingsActivity : AppCompatActivity() {
 
         val category = intent.getStringExtra(EXTRA_CATEGORY) ?: CATEGORY_UPDATES
         val title = when (category) {
-            CATEGORY_UPDATES -> "关于"
-            CATEGORY_MAINTENANCE -> "维护工具"
-            else -> "设置"
+            CATEGORY_UPDATES -> "Tentang"
+            CATEGORY_MAINTENANCE -> "Alat Pemeliharaan"
+            else -> "Pengaturan"
         }
 
         buildUI(title, category)
@@ -171,7 +171,7 @@ class SubSettingsActivity : AppCompatActivity() {
     private fun buildUpdatesSection(container: LinearLayout) {
         // ── 更新管理 分栏标题 ──
         container.addView(TextView(this).apply {
-            text = "更新管理"
+            text = "Manajemen pembaruan"
             setTextColor(0xFF64748b.toInt())
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -190,7 +190,7 @@ class SubSettingsActivity : AppCompatActivity() {
         }
         hermesRefreshBtn = hermesRefresh
         val (hermesCard, hermesVer, hermesBadge) = makeUpdateCardWithExtra(
-            title = "更新 Hermes Agent",
+            title = "Perbarui Hermes Agent",
             subtitle = "",
             extraRight = hermesRefresh,
             iconRes = R.drawable.ic_hermes_agent
@@ -208,7 +208,7 @@ class SubSettingsActivity : AppCompatActivity() {
         }
         webuiRefreshBtn = webuiRefresh
         val (webuiCard, webuiVer, webuiBadge) = makeUpdateCardWithExtra(
-            title = "更新 WebUI",
+            title = "Perbarui WebUI",
             subtitle = "",
             extraRight = webuiRefresh,
             iconRes = R.drawable.ic_hermes_studio
@@ -222,7 +222,7 @@ class SubSettingsActivity : AppCompatActivity() {
 
         // ── APK 更新卡片（右侧带通道切换按钮 + 刷新按钮） ──
         val apkBadge = TextView(this).apply {
-            text = "有更新"
+            text = "Ada pembaruan"
             setTextColor(0xFF10b981.toInt())
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
@@ -258,15 +258,15 @@ class SubSettingsActivity : AppCompatActivity() {
             val current = getUpdateChannel()
             if (current == ApkUpdateChecker.CHANNEL_STABLE) {
                 MaterialAlertDialogBuilder(this)
-                    .setTitle("切换到测试版")
-                    .setMessage("测试版是开发者自用测试功能，可能有新增功能，但还有可能不能正常使用。切换前请自行备份")
-                    .setPositiveButton("确认切换") { _, _ ->
+                    .setTitle("Beralih ke versi beta")
+                    .setMessage("Versi beta adalah fitur pengujian untuk penggunaan pribadi oleh pengembang. Mungkin ada fitur baru, tetapi juga mungkin tidak dapat digunakan secara normal. Harap buat cadangan sendiri sebelum beralih")
+                    .setPositiveButton("Konfirmasi pergantian") { _, _ ->
                         getSharedPreferences("hermes_prefs", Context.MODE_PRIVATE)
                             .edit().putString(PREF_UPDATE_CHANNEL, ApkUpdateChecker.CHANNEL_BETA).apply()
                         updateChannelToggleUI()
                         checkSingleUpdate("apk")
                     }
-                    .setNegativeButton("取消", null)
+                    .setNegativeButton("Batal", null)
                     .show()
             } else {
                 getSharedPreferences("hermes_prefs", Context.MODE_PRIVATE)
@@ -283,7 +283,7 @@ class SubSettingsActivity : AppCompatActivity() {
         apkRefreshBtn = apkRefresh
 
         val apkCard = makeCardBaseWithMultipleExtra(
-            title = "更新应用 (APK)",
+            title = "Perbarui aplikasi (APK)",
             subtitle = "",
             versionView = apkVer,
             badgeView = apkBadge,
@@ -298,7 +298,7 @@ class SubSettingsActivity : AppCompatActivity() {
 
         // ── 关于 分栏 ──
         container.addView(TextView(this).apply {
-            text = "关于"
+            text = "Tentang"
             setTextColor(0xFF64748b.toInt())
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -314,7 +314,7 @@ class SubSettingsActivity : AppCompatActivity() {
 
         // GitHub 仓库链接卡片
         val repoCard = makeLinkCard(
-            title = "GitHub 仓库",
+            title = "Repositori GitHub",
             subtitle = "YinGakki/hermes-mobile",
             url = "https://github.com/YinGakki/hermes-mobile"
         )
@@ -322,7 +322,7 @@ class SubSettingsActivity : AppCompatActivity() {
 
         // GitHub 主页链接卡片
         val profileCard = makeLinkCard(
-            title = "作者 GitHub 主页",
+            title = "Halaman Beranda GitHub Penulis",
             subtitle = "github.com/YinGakki",
             url = "https://github.com/YinGakki"
         )
@@ -403,8 +403,8 @@ class SubSettingsActivity : AppCompatActivity() {
     private fun buildMaintenanceSection(container: LinearLayout) {
         // ── 重新安装环境 ──
         val rerunCard = makeActionCard(
-            title = "重新安装环境",
-            subtitle = "重新执行 proot → 依赖 → Agent → WebUI 安装",
+            title = "Instal ulang lingkungan",
+            subtitle = "Jalankan kembali instalasi proot → dependensi → Agent → WebUI",
         ) {
             setResult(RESULT_RERUN_SETUP)
             finish()
@@ -421,8 +421,8 @@ class SubSettingsActivity : AppCompatActivity() {
         if (isWhitelisted) {
             // 已在白名单中 — 不可点击，描述改为已加入
             val batteryCard = makeCardBase(
-                title = "电池优化白名单",
-                subtitle = "已在白名单中，无需重复设置",
+                title = "Daftar putih optimasi baterai",
+                subtitle = "Sudah ada dalam daftar putih, tidak perlu diatur lagi",
                 versionView = null,
                 badgeView = null,
                 clickable = false,
@@ -430,8 +430,8 @@ class SubSettingsActivity : AppCompatActivity() {
             container.addView(batteryCard)
         } else {
             val batteryCard = makeActionCard(
-                title = "电池优化白名单",
-                subtitle = "将应用加入电池优化白名单，避免被系统杀后台",
+                title = "Daftar putih optimasi baterai",
+                subtitle = "Tambahkan aplikasi ke daftar putih pengoptimalan baterai untuk menghindari penutupan paksa oleh sistem di latar belakang",
             ) {
                 requestBatteryOptimizationExemption()
             }
@@ -455,10 +455,10 @@ class SubSettingsActivity : AppCompatActivity() {
         }
     }
 
-    /** 创建"更新"按钮（检测到更新后显示） */
+    /** 创建"Perbarui"按钮（检测到更新后显示） */
     private fun makeUpdateButton(onClick: () -> Unit): TextView {
         return TextView(this).apply {
-            text = "更新"
+            text = "Perbarui"
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
@@ -487,12 +487,12 @@ class SubSettingsActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("update_cache", Context.MODE_PRIVATE)
 
         // Hermes 版本 — 后台获取本地版本 + 读取缓存
-        hermesVersionText.text = "获取中…"
+        hermesVersionText.text = "Sedang mengambil…"
         hermesVersionText.setTextColor(defaultColor)
         Thread {
             val hermesVer = try { serverManager.getHermesVersion() } catch (e: Exception) { null }
             handler.post {
-                hermesVersionText.text = hermesVer ?: if (serverManager.isHermesInstalled()) "已安装" else "未安装"
+                hermesVersionText.text = hermesVer ?: if (serverManager.isHermesInstalled()) "Sudah diinstal" else "Belum terinstal"
                 // 读取缓存
                 val cachedHermes = prefs.getString("hermes_latest", null)
                 if (cachedHermes != null && hermesVer != null) {
@@ -505,12 +505,12 @@ class SubSettingsActivity : AppCompatActivity() {
         }.start()
 
         // WebUI 版本 — 后台获取本地版本 + 读取缓存
-        webuiVersionText.text = "获取中…"
+        webuiVersionText.text = "Sedang mengambil…"
         webuiVersionText.setTextColor(defaultColor)
         Thread {
             val webuiVer = try { studioInstaller.getWebUIVersion() } catch (e: Exception) { null }
             handler.post {
-                webuiVersionText.text = webuiVer ?: if (studioInstaller.isInstalled()) "已安装" else "未安装"
+                webuiVersionText.text = webuiVer ?: if (studioInstaller.isInstalled()) "Sudah diinstal" else "Belum terinstal"
                 // 读取缓存
                 val cachedWebui = prefs.getString("webui_latest", null)
                 if (cachedWebui != null && webuiVer != null) {
@@ -555,13 +555,13 @@ class SubSettingsActivity : AppCompatActivity() {
 
     /**
      * Hermes/WebUI 检测到更新后弹出确认对话框。
-     * 用户点击"更新"后返回 MainActivity 执行更新。
+     * 用户点击"Perbarui"后返回 MainActivity 执行更新。
      */
     private fun showComponentUpdateDialog(name: String, currentVer: String, latestVer: String, component: String) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("发现 $name 新版本")
-            .setMessage("当前版本: $currentVer\n最新版本: $latestVer\n\n是否立即更新？")
-            .setPositiveButton("立即更新") { _, _ ->
+            .setTitle("Ditemukan versi baru $name")
+            .setMessage("Versi saat ini: $currentVer\n Versi terbaru: $latestVer\n\n Apakah Anda ingin memperbarui sekarang?")
+            .setPositiveButton("Perbarui sekarang") { _, _ ->
                 when (component) {
                     "hermes" -> {
                         setResult(RESULT_UPDATE_HERMES)
@@ -573,7 +573,7 @@ class SubSettingsActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setNegativeButton("稍后", null)
+            .setNegativeButton("Nanti saja", null)
             .show()
     }
 
@@ -588,14 +588,14 @@ class SubSettingsActivity : AppCompatActivity() {
         }
         when (component) {
             "hermes" -> {
-                hermesVersionText.text = "检测中…"
+                hermesVersionText.text = "Sedang memeriksa..."
                 hermesUpdateBadge.visibility = View.GONE
                 Thread {
                     val hermesVer = try { serverManager.getHermesVersion() } catch (e: Exception) { null }
                     val latest = if (hermesVer != null) try { serverManager.checkHermesUpdate() } catch (e: Exception) { null } else null
                     handler.post {
                         if (hermesVer == null) {
-                            hermesVersionText.text = if (serverManager.isHermesInstalled()) "已安装" else "未安装"
+                            hermesVersionText.text = if (serverManager.isHermesInstalled()) "Sudah diinstal" else "Belum terinstal"
                         } else if (latest != null) {
                             hermesVersionText.text = "$hermesVer → $latest"
                             hermesVersionText.setTextColor(0xFF10b981.toInt())
@@ -603,7 +603,7 @@ class SubSettingsActivity : AppCompatActivity() {
                             // 检测到更新 — 弹出更新对话框
                             showComponentUpdateDialog("Hermes Agent", hermesVer, latest, "hermes")
                         } else {
-                            hermesVersionText.text = "$hermesVer (最新)"
+                            hermesVersionText.text = "$hermesVer (terbaru)"
                         }
                         lastHermesUpdate = latest
                         // 写入/清除缓存
@@ -615,14 +615,14 @@ class SubSettingsActivity : AppCompatActivity() {
                 }.start()
             }
             "webui" -> {
-                webuiVersionText.text = "检测中…"
+                webuiVersionText.text = "Sedang memeriksa..."
                 webuiUpdateBadge.visibility = View.GONE
                 Thread {
                     val webuiVer = try { studioInstaller.getWebUIVersion() } catch (e: Exception) { null }
                     val latest = if (webuiVer != null) try { studioInstaller.checkWebUIUpdate() } catch (e: Exception) { null } else null
                     handler.post {
                         if (webuiVer == null) {
-                            webuiVersionText.text = if (studioInstaller.isInstalled()) "已安装" else "未安装"
+                            webuiVersionText.text = if (studioInstaller.isInstalled()) "Sudah diinstal" else "Belum terinstal"
                         } else if (latest != null) {
                             webuiVersionText.text = "$webuiVer → $latest"
                             webuiVersionText.setTextColor(0xFF10b981.toInt())
@@ -630,7 +630,7 @@ class SubSettingsActivity : AppCompatActivity() {
                             // 检测到更新 — 弹出更新对话框
                             showComponentUpdateDialog("WebUI", webuiVer, latest, "webui")
                         } else {
-                            webuiVersionText.text = "$webuiVer (最新)"
+                            webuiVersionText.text = "$webuiVer (terbaru)"
                         }
                         lastWebuiUpdate = latest
                         // 写入/清除缓存
@@ -642,7 +642,7 @@ class SubSettingsActivity : AppCompatActivity() {
                 }.start()
             }
             "apk" -> {
-                apkVersionText.text = "检测中…"
+                apkVersionText.text = "Sedang memeriksa..."
                 apkUpdateBadge.visibility = View.GONE
                 Thread {
                     val apkVer = getVersionName()
@@ -658,7 +658,7 @@ class SubSettingsActivity : AppCompatActivity() {
                             // 检测到更新 — 直接弹出安装对话框
                             showApkUpdateDialog(apkUpdate)
                         } else {
-                            apkVersionText.text = "${getVersionDisplayText()} (最新)"
+                            apkVersionText.text = "${getVersionDisplayText()} (terbaru)"
                         }
                         // 写入/清除缓存
                         prefs.edit().apply {
@@ -704,7 +704,7 @@ class SubSettingsActivity : AppCompatActivity() {
         iconRes: Int = R.drawable.ic_refresh,
     ): Triple<LinearLayout, TextView, TextView> {
         val badge = TextView(this).apply {
-            text = "有更新"
+            text = "Ada pembaruan"
             setTextColor(0xFF10b981.toInt())
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
@@ -815,7 +815,7 @@ class SubSettingsActivity : AppCompatActivity() {
         subtitle: String,
     ): Triple<LinearLayout, TextView, TextView> {
         val badge = TextView(this).apply {
-            text = "有更新"
+            text = "Ada pembaruan"
             setTextColor(0xFF10b981.toInt())
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
@@ -1032,8 +1032,8 @@ class SubSettingsActivity : AppCompatActivity() {
 
     private fun checkVersionsAndUpdates() {
         val defaultColor = 0xFF64748b.toInt()
-        hermesVersionText.text = "检测中…"
-        webuiVersionText.text = "检测中…"
+        hermesVersionText.text = "Sedang memeriksa..."
+        webuiVersionText.text = "Sedang memeriksa..."
         hermesVersionText.setTextColor(defaultColor)
         webuiVersionText.setTextColor(defaultColor)
         apkVersionText.setTextColor(defaultColor)
@@ -1050,13 +1050,13 @@ class SubSettingsActivity : AppCompatActivity() {
             }
 
             handler.post {
-                hermesVersionText.text = hermesVer ?: "未安装"
-                webuiVersionText.text = webuiVer ?: "未安装"
+                hermesVersionText.text = hermesVer ?: "Belum terinstal"
+                webuiVersionText.text = webuiVer ?: "Belum terinstal"
                 if (hermesVer == null && serverManager.isHermesInstalled()) {
-                    hermesVersionText.text = "已安装（版本获取失败）"
+                    hermesVersionText.text = "Sudah diinstal (gagal mendapatkan versi)"
                 }
                 if (webuiVer == null && studioInstaller.isInstalled()) {
-                    webuiVersionText.text = "已安装（版本获取失败）"
+                    webuiVersionText.text = "Sudah diinstal (gagal mendapatkan versi)"
                 }
             }
 
@@ -1119,11 +1119,11 @@ class SubSettingsActivity : AppCompatActivity() {
 
     /**
      * 获取带通道标识的版本显示文本。
-     * 测试版追加 "(测试版)" 后缀，正式版不追加。
+     * 测试版追加 "Versi Test" 后缀，正式版不追加。
      */
     private fun getVersionDisplayText(): String {
         val ver = getVersionName()
-        return if (isBetaBuild()) "$ver (测试版)" else ver
+        return if (isBetaBuild()) "$ver (versi beta)" else ver
     }
 
     /** 本地已安装 APK 的文件路径，用于 SHA256 比较 */
@@ -1144,10 +1144,10 @@ class SubSettingsActivity : AppCompatActivity() {
     private fun updateChannelToggleUI() {
         val channel = getUpdateChannel()
         if (channel == ApkUpdateChecker.CHANNEL_STABLE) {
-            btnChannelToggle?.text = "正式版"
+            btnChannelToggle?.text = "Versi resmi"
             btnChannelToggle?.setTextColor(0xFF10b981.toInt())
         } else {
-            btnChannelToggle?.text = "测试版"
+            btnChannelToggle?.text = "Versi beta"
             btnChannelToggle?.setTextColor(0xFFf59e0b.toInt())
         }
     }
@@ -1165,7 +1165,7 @@ class SubSettingsActivity : AppCompatActivity() {
             return
         }
         // 没有缓存 — 显示检测中提示，后台检测
-        val checking = Toast.makeText(this, "正在检测更新…", Toast.LENGTH_SHORT)
+        val checking = Toast.makeText(this, "Mengecek pembaruan…", Toast.LENGTH_SHORT)
         checking.show()
 
         Thread {
@@ -1179,7 +1179,7 @@ class SubSettingsActivity : AppCompatActivity() {
                 if (update != null) {
                     showApkUpdateDialog(update)
                 } else {
-                    Toast.makeText(this, "已是最新版本", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Sudah versi terbaru", Toast.LENGTH_SHORT).show()
                 }
             }
         }.start()
@@ -1187,25 +1187,25 @@ class SubSettingsActivity : AppCompatActivity() {
 
     /** 显示更新日志对话框，用户可选择下载更新 */
     private fun showApkUpdateDialog(update: ApkUpdateInfo) {
-        val channelLabel = if (update.isBeta) "测试版" else "正式版"
+        val channelLabel = if (update.isBeta) "Versi beta" else "Versi resmi"
         val changelog = formatChangelog(update.changelog)
 
         val message = buildString {
-            append("版本：${update.version}（$channelLabel）\n")
+            append("Versi: ${update.version}（$channelLabel）\n")
             if (update.fileSize > 0) {
-                append("大小：${update.fileSize / 1024 / 1024}MB\n")
+                append("Ukuran: ${update.fileSize / 1024 / 1024}MB\n")
             }
-            append("\n更新日志：\n\n")
+            append("\n Catatan Pembaruan: \n\n")
             append(changelog)
         }
 
         MaterialAlertDialogBuilder(this)
-            .setTitle("发现新版本 ${update.tagName}")
+            .setTitle("Ditemukan versi baru ${update.tagName}")
             .setMessage(message)
-            .setPositiveButton("下载更新") { _, _ ->
+            .setPositiveButton("Unduh pembaruan") { _, _ ->
                 downloadAndInstallApk(update)
             }
-            .setNegativeButton("稍后再说", null)
+            .setNegativeButton("Bicarakan lagi nanti", null)
             .setCancelable(true)
             .show()
     }
@@ -1218,7 +1218,7 @@ class SubSettingsActivity : AppCompatActivity() {
             .replace(Regex("`(.+?)`"), "$1")
             .replace("---", "────────────────")
             .trim()
-            .ifEmpty { "（无更新日志）" }
+            .ifEmpty { "(Tidak ada catatan pembaruan)" }
     }
 
     /** 下载 APK 并触发安装 */
@@ -1228,10 +1228,10 @@ class SubSettingsActivity : AppCompatActivity() {
         val apkFile = File(updateDir, "hermes-${update.tagName}.apk")
 
         val progressDialog = MaterialAlertDialogBuilder(this)
-            .setTitle("正在下载 ${update.tagName}")
-            .setMessage("准备下载…")
+            .setTitle("Sedang mengunduh ${update.tagName}")
+            .setMessage("Mempersiapkan unduhan…")
             .setCancelable(false)
-            .setNegativeButton("取消") { dialog, _ -> dialog.dismiss() }
+            .setNegativeButton("Batal") { dialog, _ -> dialog.dismiss() }
             .create()
 
         Thread {
@@ -1241,7 +1241,7 @@ class SubSettingsActivity : AppCompatActivity() {
             for (url in urls) {
                 try {
                     handler.post {
-                        progressDialog.setMessage("正在下载（${url.substringBefore("://")}）…\n0%")
+                        progressDialog.setMessage("Sedang mengunduh (${url.substringBefore("://")}）…\n0%")
                     }
                     Log.i(TAG, "Downloading APK from: $url")
                     val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
@@ -1273,7 +1273,7 @@ class SubSettingsActivity : AppCompatActivity() {
                             val pct = (downloaded * 100 / totalSize).toInt()
                             if (pct != lastProgress && pct % 5 == 0) {
                                 lastProgress = pct
-                                handler.post { progressDialog.setMessage("正在下载…\n$pct%") }
+                                handler.post { progressDialog.setMessage("Sedang mengunduh...\n$pct%") }
                             }
                         }
                         bytes = input.read(buffer)
@@ -1296,13 +1296,13 @@ class SubSettingsActivity : AppCompatActivity() {
             handler.post {
                 progressDialog.dismiss()
                 if (success) {
-                    Toast.makeText(this, "下载完成，正在启动安装…", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Pengunduhan selesai, memulai instalasi…", Toast.LENGTH_SHORT).show()
                     installApk(apkFile)
                 } else {
                     MaterialAlertDialogBuilder(this)
-                        .setTitle("下载失败")
-                        .setMessage("所有下载源均失败：${lastError ?: "未知错误"}")
-                        .setPositiveButton("确定", null)
+                        .setTitle("Gagal mengunduh")
+                        .setMessage("Semua sumber unduhan gagal: ${lastError ?: "未知错误"}")
+                        .setPositiveButton("OK", null)
                         .show()
                 }
             }
@@ -1325,7 +1325,7 @@ class SubSettingsActivity : AppCompatActivity() {
             startActivity(intent)
         } catch (e: Exception) {
             Log.e(TAG, "installApk failed", e)
-            Toast.makeText(this, "无法启动安装：${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Tidak dapat memulai instalasi: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1335,7 +1335,7 @@ class SubSettingsActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         val pm = getSystemService(PowerManager::class.java) ?: return
         if (pm.isIgnoringBatteryOptimizations(packageName)) {
-            Toast.makeText(this, "已在电池优化白名单中", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Sudah ada di daftar putih pengoptimalan baterai", Toast.LENGTH_SHORT).show()
             return
         }
         try {
@@ -1346,7 +1346,7 @@ class SubSettingsActivity : AppCompatActivity() {
             startActivity(intent)
         } catch (e: Exception) {
             Log.w(TAG, "Could not request battery optimization exemption: ${e.message}")
-            Toast.makeText(this, "无法打开电池设置: ${e.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Tidak dapat membuka pengaturan baterai: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }

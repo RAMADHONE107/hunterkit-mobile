@@ -76,10 +76,10 @@ class HermesServerManager(private val context: Context) {
             } catch (e: Exception) {
                 lastError = e
                 Log.w(TAG, "$what attempt ${attempt + 1}/$maxAttempts failed: ${e.message}")
-                onProgress?.invoke("$what 第 ${attempt + 1} 次失败: ${e.message}")
+                onProgress?.invoke("$what Gagal untuk ke-$${attempt + 1} kalinya: $${e.message}")
                 if (attempt < maxAttempts - 1) {
                     val delay = baseDelayMs * (attempt + 1)
-                    onProgress?.invoke("${delay / 1000}s 后重试…")
+                    onProgress?.invoke("Coba lagi setelah ${delay / 1000}s...")
                     Thread.sleep(delay)
                 }
             }
@@ -126,35 +126,35 @@ class HermesServerManager(private val context: Context) {
     /**
      * 下载 Ubuntu rootfs（如果未装）+ 验证 proot 能在 rootfs 里执行命令。
      *
-     * rootfs 下载放在这里（而非启动时 extractBootstrap），让"一键安装"
+     * rootfs 下载放在这里（而非启动时 extractBootstrap），让"Instal dengan satu klik"
      * 进度条能反映 rootfs 下载 + 解压进度。
      */
     fun installProot(onProgress: (String) -> Unit): Boolean {
-        onProgress("proot: 检查环境…")
+        onProgress("proot: Memeriksa lingkungan…")
         if (!File(paths.nativeLibDir, "libproot.so").exists()) {
-            onProgress("错误：libproot.so 不存在（jniLibs 未解压）")
+            onProgress("Error: libproot.so tidak ada (jniLibs belum diekstrak)")
             return false
         }
         // rootfs 未装则下载 + 解压（最耗时的一步，~1-2min）
         if (!BootstrapManager.isBootstrapInstalled(context)) {
-            onProgress("proot: 下载 Ubuntu rootfs（约 28MB）…")
+            onProgress("proot: Mengunduh Ubuntu rootfs (sekitar 28 MB)…")
             try {
                 BootstrapManager.install(context) { onProgress(it) }
             } catch (e: Exception) {
-                onProgress("错误：rootfs 下载/解压失败 — ${e.message}")
+                onProgress("Kesalahan: Gagal mengunduh/mengekstrak rootfs — ${e.message}")
                 return false
             }
         } else {
-            onProgress("proot: rootfs 已存在，刷新配置…")
+            onProgress("proot: rootfs sudah ada, sedang memperbarui konfigurasi…")
             BootstrapManager.ensureSystemConfig(context)
         }
         return try {
-            onProgress("proot: 验证可执行…")
+            onProgress("proot: Memverifikasi file yang dapat dieksekusi…")
             val out = processManager.runInProotSync("echo proot-ok && uname -a", 60) { onProgress(it) }
-            onProgress("✓ proot 可用: ${out.lineSequence().firstOrNull() ?: ""}")
+            onProgress("✓ proot tersedia: ${out.lineSequence().firstOrNull() ?: ""}")
             true
         } catch (e: Exception) {
-            onProgress("错误：proot 验证失败 — ${e.message}")
+            onProgress("Kesalahan: Verifikasi proot gagal — ${e.message}")
             false
         }
     }
@@ -167,7 +167,7 @@ class HermesServerManager(private val context: Context) {
      */
     fun installPython(onProgress: (String) -> Unit): Boolean {
         if (isPythonInstalled()) {
-            onProgress("Python: 已安装，跳过")
+            onProgress("Python: Sudah terinstal, lewati")
             return true
         }
         return try {
@@ -185,7 +185,7 @@ class HermesServerManager(private val context: Context) {
                 isPythonInstalled()
             }
         } catch (e: Exception) {
-            onProgress("错误：Python 安装失败 — ${e.message}")
+            onProgress("Kesalahan: Instalasi Python gagal — ${e.message}")
             false
         }
     }
@@ -200,7 +200,7 @@ class HermesServerManager(private val context: Context) {
         val pyOk = isPythonInstalled()
         val depsOk = File(paths.configDir, ".build-deps-v1").exists()
         if (pyOk && depsOk) {
-            onProgress("deps: Python + build deps 已安装（缓存）")
+            onProgress("deps: Python + build deps sudah terinstal (cache)")
             return true
         }
         return try {
@@ -228,7 +228,7 @@ class HermesServerManager(private val context: Context) {
                 isPythonInstalled()
             }
         } catch (e: Exception) {
-            onProgress("错误：依赖安装失败 — ${e.message}")
+            onProgress("Error: Instalasi dependensi gagal — ${e.message}")
             false
         }
     }
@@ -258,11 +258,11 @@ class HermesServerManager(private val context: Context) {
         if (!File(repoDir, "pyproject.toml").exists()) {
             val cloneOk = cloneHermesRepo(onProgress)
             if (!cloneOk) {
-                onProgress("错误：hermes-agent 克隆失败")
+                onProgress("Error: Gagal mengkloning hermes-agent")
                 return false
             }
         } else if (File(repoDir, ".git").isDirectory) {
-            onProgress("hermes-agent 已存在，git pull…")
+            onProgress("hermes-agent sudah ada, git pull…")
             processManager.runInProotExitCode(
                 "cd /root/home/hermes-agent && git pull --ff-only 2>&1", 120
             ) { onProgress(it) }
@@ -271,22 +271,22 @@ class HermesServerManager(private val context: Context) {
         // python -m venv（rootfs 里正常工作，无需手动创建绕过 bug）
         val venvActivate = File(repoDir, ".venv/bin/activate")
         if (!venvActivate.exists()) {
-            onProgress("创建 Python venv…")
+            onProgress("Membuat Python venv…")
             val venvCode = processManager.runInProotExitCode(
                 "cd /root/home/hermes-agent && python3 -m venv .venv 2>&1",
                 300
             ) { onProgress(it) }
             if (venvCode != 0 || !venvActivate.exists()) {
-                onProgress("错误：venv 创建失败")
+                onProgress("Error: Gagal membuat venv")
                 return false
             }
         } else {
-            onProgress("venv 已存在，复用…")
+            onProgress("venv sudah ada, gunakan kembali…")
         }
 
             // pip install -e '.[termux]'
         return runWithRetry(onProgress = onProgress, what = "pip install hermes") {
-            onProgress("pip install -e '.[termux]'（可能需要几分钟）…")
+            onProgress("pip install -e '.[termux]' (mungkin membutuhkan beberapa menit)…")
             // 清华 PyPI 镜像加速；--retries/--timeout 抗瞬时网络抖动
             // --progress-bar off 关掉每个包的进度条（日志太长），只保留
             // "Collecting"/"Downloading"/"Successfully installed" 关键行
@@ -300,7 +300,7 @@ class HermesServerManager(private val context: Context) {
             """.trimIndent()
             val code = processManager.runInProotExitCode(cmd, 1200) { onProgress(it) }
             if (code != 0) {
-                onProgress("pip install 失败 (exit=$code)")
+                onProgress("pip install gagal (exit=$code)")
                 throw RuntimeException("pip install failed (exit=$code)")
             }
             // 验证 hermes 可执行
@@ -309,7 +309,7 @@ class HermesServerManager(private val context: Context) {
                 120
             ) { onProgress(it) }
             if (verify != 0) {
-                onProgress("警告：hermes --version 退出码 $verify")
+                onProgress("Peringatan: Kode keluar hermes --version $verify")
             }
             verify == 0
         }
@@ -319,12 +319,12 @@ class HermesServerManager(private val context: Context) {
         // 国内网络下 git clone 经常超时（每个镜像 30s+ TCP 超时，4个镜像
         // 串行浪费 2.5 分钟全失败）。tarball 下载更可靠（gh-proxy 秒级成功）。
         // 所以先试 tarball，失败再 git clone（海外用户可能 git 更快）。
-        onProgress("尝试 tarball 下载（国内最稳定）…")
+        onProgress("Coba unduh tarball (paling stabil di Tiongkok)…")
         if (downloadHermesTarball(onProgress)) {
             return true
         }
 
-        onProgress("tarball 全部失败，尝试 git clone…")
+        onProgress("Semua tarball gagal, mencoba git clone…")
         val cloneUrls = listOf(
             "https://gitclone.com/github.com/NousResearch/hermes-agent.git",
             "https://kkgithub.com/NousResearch/hermes-agent.git",
@@ -343,10 +343,10 @@ class HermesServerManager(private val context: Context) {
                 600
             ) { onProgress(it) }
             if (code == 0 && File(paths.homeDir, "hermes-agent/pyproject.toml").exists()) {
-                onProgress("✓ 克隆成功（$host）")
+                onProgress("✓ Berhasil dikloning ($host)")
                 return true
             }
-            onProgress("$host 克隆失败，尝试下一个镜像…")
+            onProgress("Kloning $host gagal. Mencoba image berikutnya...")
         }
         return false
     }
@@ -361,7 +361,7 @@ class HermesServerManager(private val context: Context) {
         val tarballFile = File(paths.tmpDir, "hermes-agent.tar.gz")
         for (url in tarballUrls) {
             val host = url.substringAfter("://").substringBefore("/")
-            onProgress("下载 tarball from $host…")
+            onProgress("Unduh tarball dari $host…")
             try {
                 val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
                 conn.connectTimeout = 20000
@@ -379,7 +379,7 @@ class HermesServerManager(private val context: Context) {
                 if (tarballFile.length() < 1024) {
                     tarballFile.delete(); continue
                 }
-                onProgress("tarball 下载完成，解压…")
+                onProgress("Unduhan tarball selesai, sedang mengekstrak…")
                 // 在 proot 里解压。tmpDir 已 bind 到 /tmp（见 ProcessManager），
                 // 所以用 /tmp 路径访问 host 下载的 tarball。
                 val code = processManager.runInProotExitCode(
@@ -391,11 +391,11 @@ class HermesServerManager(private val context: Context) {
                 ) { onProgress(it) }
                 tarballFile.delete()
                 if (code == 0) {
-                    onProgress("✓ tarball 解压成功")
+                    onProgress("✓ Tarball berhasil diekstrak")
                     return true
                 }
             } catch (e: Exception) {
-                onProgress("$host 下载失败: ${e.message}")
+                onProgress("$host Gagal mengunduh: ${e.message}")
                 tarballFile.delete()
             }
         }
@@ -432,7 +432,7 @@ class HermesServerManager(private val context: Context) {
     fun updateHermes(onProgress: (String) -> Unit): Boolean {
         val repoDir = File(paths.homeDir, "hermes-agent")
         if (!repoDir.exists()) {
-            onProgress("错误：hermes-agent 目录不存在，请先安装")
+            onProgress("Error: Direktori hermes-agent tidak ada, harap instal terlebih dahulu")
             return false
         }
         return try {
@@ -441,9 +441,9 @@ class HermesServerManager(private val context: Context) {
                 "cd /root/home/hermes-agent && git pull 2>&1", 300
             ) { onProgress(it) }
             if (pullCode != 0) {
-                onProgress("警告：git pull 退出码 $pullCode（可能有本地修改或网络问题）")
+                onProgress("Peringatan: Kode keluar git pull $pullCode (mungkin ada perubahan lokal atau masalah jaringan)")
             }
-            onProgress("hermes: pip install -e '.[termux]'（更新依赖）…")
+            onProgress("hermes: pip install -e '.[termux]' (perbarui dependensi)…")
             val cmd = """
                 cd /root/home/hermes-agent &&
                 . .venv/bin/activate &&
@@ -454,13 +454,13 @@ class HermesServerManager(private val context: Context) {
             """.trimIndent()
             val pipCode = processManager.runInProotExitCode(cmd, 1200) { onProgress(it) }
             if (pipCode != 0) {
-                onProgress("错误：pip install 失败 (exit=$pipCode)")
+                onProgress("Error: pip install gagal (exit=$pipCode)")
                 return false
             }
-            onProgress("✓ Hermes 更新完成")
+            onProgress("✓ Pembaruan Hermes selesai")
             true
         } catch (e: Exception) {
-            onProgress("错误：Hermes 更新失败 — ${e.message}")
+            onProgress("Kesalahan: Pembaruan Hermes gagal — ${e.message}")
             false
         }
     }

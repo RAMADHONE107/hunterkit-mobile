@@ -113,7 +113,7 @@ class SoulEditorActivity : AppCompatActivity() {
             setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         }
         val titleText = TextView(this).apply {
-            text = "SOUL.md 编辑器"
+            text = "Editor SOUL.md"
             setTextColor(0xFFe2e8f0.toInt())
             textSize = 17f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -122,7 +122,7 @@ class SoulEditorActivity : AppCompatActivity() {
             }
         }
         saveBtn = TextView(this).apply {
-            text = "保存"
+            text = "Simpan"
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 14f
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -155,7 +155,7 @@ class SoulEditorActivity : AppCompatActivity() {
 
         // 提示文字
         val hintLabel = TextView(this).apply {
-            text = "Agent 人格定义文件。修改后会立即影响 Agent 的行为。"
+            text = "File definisi kepribadian Agent. Setelah dimodifikasi, perilaku Agent akan segera terpengaruh."
             setTextColor(0xFF94a3b8.toInt())
             textSize = 12f
             setPadding(
@@ -191,7 +191,7 @@ class SoulEditorActivity : AppCompatActivity() {
                 marginEnd = (20 * density).toInt()
                 bottomMargin = (8 * density).toInt()
             }
-            hint = "# SOUL.md\n# 在这里定义 Agent 的人格、偏好与行为准则…"
+            hint = "# SOUL.md\n# Di sini Anda dapat menentukan kepribadian, preferensi, dan pedoman perilaku Agent…"
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -204,7 +204,7 @@ class SoulEditorActivity : AppCompatActivity() {
 
         // 字符计数
         charCountText = TextView(this).apply {
-            text = "0 字符"
+            text = "Karakter:"
             setTextColor(0xFF94a3b8.toInt())
             textSize = 12f
             gravity = Gravity.END
@@ -248,7 +248,7 @@ class SoulEditorActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 Log.e(TAG, "read SOUL.md failed", e)
                 handler.post {
-                    Toast.makeText(this, "读取失败：${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal membaca: ${e.message}", Toast.LENGTH_LONG).show()
                 }
                 ""
             }
@@ -288,9 +288,9 @@ class SoulEditorActivity : AppCompatActivity() {
                 saveBtn.alpha = 1f
                 if (ok) {
                     loadedContent = content
-                    Toast.makeText(this, "已保存", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Tersimpan", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(this, "保存失败：${errMsg ?: "未知错误"}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Gagal menyimpan: ${errMsg ?: "未知错误"}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -307,7 +307,7 @@ class SoulEditorActivity : AppCompatActivity() {
 
     private fun updateCharCount() {
         val n = editor.text?.length ?: 0
-        charCountText.text = "$n 字符"
+        charCountText.text = "$n karakter"
     }
 
     private fun hasUnsavedChanges(): Boolean {
@@ -316,10 +316,10 @@ class SoulEditorActivity : AppCompatActivity() {
 
     private fun showDiscardConfirmDialog() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("放弃修改？")
-            .setMessage("当前内容尚未保存，退出将丢失修改。")
-            .setPositiveButton("放弃修改") { _, _ -> finish() }
-            .setNegativeButton("继续编辑", null)
+            .setTitle("Batalkan perubahan?")
+            .setMessage("Konten saat ini belum disimpan. Perubahan akan hilang jika Anda keluar.")
+            .setPositiveButton("Batalkan perubahan") { _, _ -> finish() }
+            .setNegativeButton("Lanjutkan pengeditan", null)
             .setCancelable(true)
             .show()
     }
