@@ -12,10 +12,10 @@ Fork standalone APK dari [`YinGakki/hermes-mobile`](https://github.com/YinGakki/
   `manifests/` milik user tidak pernah ditimpa.
 - `applicationId` flavor lite diganti ke `.hunterkit` supaya bisa install
   berdampingan dengan APK upstream.
-- Signing release jatuh ke `debug` kalau fork tidak punya keystore secret,
-  jadi artifact CI langsung bisa di-install (untuk produksi, set secret
-  `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
-  `SIGNING_KEY_PASSWORD`).
+- Signing release memakai keystore tetap yang sudah disimpan sebagai GitHub
+  Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
+  `SIGNING_KEY_PASSWORD`), jadi update APK berikutnya tidak berubah tanda
+  tangan. Kalau secret dihapus, build jatuh ke debug-signing.
 - Seluruh string UI yang tadinya Bahasa China diterjemahkan ke Bahasa Indonesia
   (`strings.xml`, layout, dan literal di activity).
 - Bottom navigation tidak lagi menyembunyikan tab Dasbor/Pengaturan sebelum
