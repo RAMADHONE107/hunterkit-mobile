@@ -73,8 +73,8 @@ android {
         }
         create("lite") {
             dimension = "distribution"
-            applicationIdSuffix = ".lite"
-            versionNameSuffix = "-lite"
+            applicationIdSuffix = ".hunterkit"
+            versionNameSuffix = "-hunterkit"
         }
     }
 
@@ -100,6 +100,9 @@ android {
                     this.keyAlias = keyAlias
                     this.keyPassword = keyPwd
                 }
+            } else {
+                // Fork tanpa secrets: tetap hasilkan APK yang bisa di-install.
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }

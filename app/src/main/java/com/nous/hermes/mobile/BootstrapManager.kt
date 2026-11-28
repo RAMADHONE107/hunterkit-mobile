@@ -90,6 +90,7 @@ object BootstrapManager {
         writeProcFakes(paths)
         writeSysFakes(paths)
         copyLibtalloc(paths)
+        installHunterkit(context, paths)
     }
 
     /**
@@ -138,6 +139,37 @@ object BootstrapManager {
         ensureSystemConfig(context)
 
         Log.i(TAG, "Rootfs installed at ${paths.rootfsDir}")
+    }
+
+    /**
+     * Menyalin hunterkit dari APK assets ke /root/home/hunterkit.
+     * homeDir adalah bind mount home user, jadi selamat saat rootfs di-reset.
+     * File milik user (hunterkit.db, manifests/) sengaja tidak ikut disalin.
+     */
+    private fun installHunterkit(context: Context, paths: Paths) {
+        try {
+            val dest = File(paths.homeDir, "hunterkit")
+            fun copyTree(assetPath: String, target: File) {
+                target.mkdirs()
+                val entries = context.assets.list(assetPath) ?: return
+                for (entry in entries) {
+                    val rel = if (assetPath.isEmpty()) entry else "$assetPath/$entry"
+                    val out = File(target, entry)
+                    val children = context.assets.list(rel)
+                    if (!children.isNullOrEmpty()) {
+                        copyTree(rel, out)
+                    } else {
+                        context.assets.open(rel).use { input ->
+                            FileOutputStream(out).use { output -> input.copyTo(output) }
+                        }
+                    }
+                }
+            }
+            copyTree("hunterkit", dest)
+            Log.i(TAG, "Hunterkit assets installed at ${dest.absolutePath}")
+        } catch (e: Exception) {
+            Log.w(TAG, "Hunterkit asset copy failed: ${e.message}")
+        }
     }
 
     // ── 下载 ────────────────────────────────────────────────────────────────
